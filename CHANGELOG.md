@@ -6,6 +6,10 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 30/11/2026
 
+- **Abastecimentos de 27, 28 e 29/11 no portal mesmo com o Supabase bloqueado** (pedido do usuário, fechamento do mês): a conexão
+  direta com o banco continua funcionando. A rotina dos cartões foi rodada daqui (99 abastecimentos das APIs) e os lotes gravados
+  no banco; os dashboards foram publicados até 29/11 e o portal recebeu as listas novas (63.723 abastecimentos).
+
 - **Listas baixadas só pela diferença** (pedido do usuário: "não faz sentido baixar toda uma lista para alterar uma informação"):
   - a causa principal do bloqueio do Supabase era a rotina das APIs dos cartões, que baixava as duas listas inteiras (Editar
     abastecimentos e histórico do Consolidador, ~6 MB cada) a cada 5 minutos — uns 3,6 GB por dia;

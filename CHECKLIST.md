@@ -215,6 +215,7 @@ Plano, inventário e decisões (25/11/2026): `docs/MIGRACAO-15-3.md`.
 
 ## 16. Espaço do Supabase
 - [ ] 30/11/2026: projeto bloqueado por cota de tráfego (exceed_egress_quota) desde 27/11 19:10. Usuário decide: plano Pro ou esperar o ciclo. Depois de liberado: conferir o D-1 de 27–29/11 (a nuvem relê sozinha até 40 dias), publicar os dashboards e acompanhar o tráfego.
+- [x] 30/11/2026 (Supabase ainda bloqueado): D-1 de 27–29/11 trazido à mão — rotina dos cartões rodada daqui (lib/nuvem/cartoes.js com o estado do nuvem_cache), lotes 123–126 aplicados pela conexão direta ao banco, publicação até 29/11 e cópias do KV (abastecimentos/base-copia/consolidacao-nuvem) trocadas. Enquanto o bloqueio durar, repetir a cada dia (e depois de cada alteração no Editar abastecimentos/Consolidador, que fica parada no D1).
 - [x] Listas por diferença (30/11/2026): migração `20261130120000`, `lib/dados-painel.js` (cópia + diferença), `public/gestao/lib/listas.js`, nuvem pelo portal. (25/11/2026; plano gratuito = 500 MB, em 25/11: 334 MB)
 - [x] Limpeza diária do histórico do pg_cron (mais de 7 dias).
 - [x] Tirar a ANP do espelho (`supabase_sync.py`) e da carga (`gestao_carga.py`) e apagar `public.anp_precos` e `gestao.anp_precos` (89 MB; o site não usa). Feito 25/11.
