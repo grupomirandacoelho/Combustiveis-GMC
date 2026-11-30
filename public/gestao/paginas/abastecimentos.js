@@ -844,7 +844,9 @@ export async function montar(ctx) {
   }
   function vigiar() {
     if (parado || timer) return;
-    if (servidor.size || servidorExcl.size) timer = setTimeout(conferir, 10 * 1000);
+    // a cada 30 s (era 10; 30/11/2026: com o banco fora do ar as correções ficavam aguardando e a tela consultava sem parar) e só com a
+    // aba visível (escondida, confere ao voltar)
+    if (servidor.size || servidorExcl.size) timer = setTimeout(() => { if (document.hidden) { timer = null; document.addEventListener('visibilitychange', vigiar, { once: true }); return; } conferir(); }, 30 * 1000);
   }
 
   encherListas();

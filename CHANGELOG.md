@@ -6,6 +6,12 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 30/11/2026
 
+- **Portal fora do ar por limite diário do D1** (usuário: "O site caiu"): a lista de correções do Editar abastecimentos lia a tabela
+  inteira a cada consulta e era consultada a cada 10 s enquanto havia correção aguardando — e, com o Supabase bloqueado, elas não
+  saíam desse estado. Foram 6,3 milhões de linhas lidas hoje (o limite gratuito é 5 milhões por dia); o portal volta sozinho à
+  meia-noite UTC (21h). Correção: índices novos (migração 0038) e a consulta em duas partes que usam índice, nas correções do
+  Editar abastecimentos, da bomba interna e das coordenadas; a tela confere a cada 30 s e só com a aba visível.
+
 - **Abastecimentos de 27, 28 e 29/11 no portal mesmo com o Supabase bloqueado** (pedido do usuário, fechamento do mês): a conexão
   direta com o banco continua funcionando. A rotina dos cartões foi rodada daqui (99 abastecimentos das APIs) e os lotes gravados
   no banco; os dashboards foram publicados até 29/11 e o portal recebeu as listas novas (63.723 abastecimentos).

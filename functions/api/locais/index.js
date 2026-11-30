@@ -12,9 +12,10 @@ export async function onRequestGet({ request, env }) {
   const u = await usuarioDaSessao(env.DB, request);
   if (!u) return json({ erro: 'Não conectado.' }, 401);
   if (!pode(u, 'mapa-calor')) return json({ erro: 'Seu acesso não inclui o mapa de calor.' }, 403);
+  // em duas partes que usam índice (30/11/2026: com OR a tabela inteira era lida a cada chamada e o D1 estourou o limite diário)
   const { results } = await env.DB.prepare(
-    `SELECT id, criado_em, usuario_nome, nome, cidade, uf, lat, lon, estado, mensagem, aplicada_em, linha FROM alteracoes_locais
-      WHERE estado IN ('pendente', 'aguardando') OR criado_em >= strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-7 days')
+    `SELECT id, criado_em, usuario_nome, nome, cidade, uf, lat, lon, estado, mensagem, aplicada_em, linha FROM alteracoes_locais WHERE estado IN ('pendente', 'aguardando')
+      UNION SELECT id, criado_em, usuario_nome, nome, cidade, uf, lat, lon, estado, mensagem, aplicada_em, linha FROM alteracoes_locais INDEXED BY idx_alteracoes_locais_criado WHERE criado_em >= strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-7 days')
       ORDER BY id DESC LIMIT 500`).all();
   return json({ podeEditar: pode(u, 'mapa-calor-editar'), alteracoes: results });
 }

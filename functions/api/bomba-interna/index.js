@@ -16,9 +16,10 @@ export async function onRequestGet({ request, env }) {
   const u = await usuarioDaSessao(env.DB, request);
   if (!u) return json({ erro: 'Não conectado.' }, 401);
   if (!pode(u, 'preco-fornecedor')) return json({ erro: 'Seu acesso não inclui o preço da bomba interna.' }, 403);
+  // em duas partes que usam índice (30/11/2026: com OR a tabela inteira era lida a cada chamada e o D1 estourou o limite diário)
   const { results } = await env.DB.prepare(
-    `SELECT id, criado_em, usuario_nome, tipo, dados, estado, mensagem, aplicada_em, linha FROM alteracoes_bomba
-      WHERE estado IN ('pendente', 'aguardando') OR criado_em >= strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-7 days')
+    `SELECT id, criado_em, usuario_nome, tipo, dados, estado, mensagem, aplicada_em, linha FROM alteracoes_bomba WHERE estado IN ('pendente', 'aguardando')
+      UNION SELECT id, criado_em, usuario_nome, tipo, dados, estado, mensagem, aplicada_em, linha FROM alteracoes_bomba INDEXED BY idx_alteracoes_bomba_criado WHERE criado_em >= strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-7 days')
       ORDER BY id DESC LIMIT 1000`).all();
   return json({ podeEditar: pode(u, 'preco-fornecedor-editar'), alteracoes: results.map((r) => ({ ...r, dados: JSON.parse(r.dados) })) });
 }

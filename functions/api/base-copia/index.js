@@ -34,10 +34,10 @@ export async function onRequestGet({ request, env }) {
   const u = await usuarioDaSessao(env.DB, request);
   if (!u) return json({ erro: 'Não conectado.' }, 401);
   if (!pode(u, 'abastecimentos')) return json({ erro: 'Seu acesso não inclui a edição de abastecimentos.' }, 403);
+  // em duas partes que usam índice (30/11/2026: com OR a tabela inteira era lida a cada chamada e o D1 estourou o limite diário)
   const { results } = await env.DB.prepare(
-    `SELECT id, criado_em, usuario_nome, linha, placa, data, acao, celulas, antes, estado, mensagem, aplicada_em
-       FROM alteracoes_base_copia
-      WHERE estado IN ('pendente', 'aguardando') OR criado_em >= strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-7 days')
+    `SELECT id, criado_em, usuario_nome, linha, placa, data, acao, celulas, antes, estado, mensagem, aplicada_em FROM alteracoes_base_copia WHERE estado IN ('pendente', 'aguardando')
+      UNION SELECT id, criado_em, usuario_nome, linha, placa, data, acao, celulas, antes, estado, mensagem, aplicada_em FROM alteracoes_base_copia INDEXED BY idx_alteracoes_base_copia_criado WHERE criado_em >= strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-7 days')
       ORDER BY id DESC LIMIT 1000`).all();
   return json({
     podeEditar: pode(u, 'abastecimentos-editar'),
