@@ -4,6 +4,8 @@
 // fn({modo, estado}) -> {estado, resultado}. Em modo 'simular' a rotina não grava nada fora do banco (só anota o que faria).
 // Segredos: CHAVE_NUVEM, SYNC_TOKEN (token de sincronização do portal), SITE_URL, credenciais dos cartões. Nunca vão para o log.
 
+import { juntarDiferenca } from './listas.js';
+
 export const env = (k: string) => Deno.env.get(k) ?? '';
 
 async function chamarRpc(funcao: string, args: unknown, ms = 30000): Promise<string> {
@@ -19,8 +21,10 @@ async function chamarRpc(funcao: string, args: unknown, ms = 30000): Promise<str
 }
 export const rpc = async (funcao: string, args?: unknown, ms?: number) => { const t = await chamarRpc(funcao, args, ms); return t ? JSON.parse(t) : null; };
 
-// arquivo gerado no banco (public.dados_gerados: 'base-copia', 'consolidacao', ...)
-export const gerado = (nome: string) => rpc('gestao_dados_gerados', { p_nome: nome }, 60000);
+// listas geradas no banco ('base-copia', 'consolidacao'), pelo portal (30/11/2026): antes vinham inteiras do banco em toda rodada
+// (~12 MB a cada 5 min na rotina das APIs dos cartões) e o Supabase bloqueou o projeto por cota de tráfego (27/11). O portal guarda a
+// cópia inteira e pede ao banco só a diferença; aqui as duas partes viram a lista de sempre (listas.js juntarDiferenca).
+export const gerado = async (nome: string) => juntarDiferenca(await portal('GET', '/api/sync/push/arquivo?nome=' + nome));
 
 // chamada ao portal com o token de sincronização (as mesmas rotas que o vigia usa)
 export async function portal(metodo: string, rota: string, corpo?: unknown) {

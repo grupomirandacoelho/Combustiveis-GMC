@@ -6,6 +6,15 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 30/11/2026
 
+- **Listas baixadas só pela diferença** (pedido do usuário: "não faz sentido baixar toda uma lista para alterar uma informação"):
+  - a causa principal do bloqueio do Supabase era a rotina das APIs dos cartões, que baixava as duas listas inteiras (Editar
+    abastecimentos e histórico do Consolidador, ~6 MB cada) a cada 5 minutos — uns 3,6 GB por dia;
+  - agora cada abastecimento tem um número de alteração e as exclusões ficam anotadas no banco. O portal guarda cada lista inteira
+    uma vez (refeita no máximo uma vez a cada 20 horas) e, quando ela muda, pede ao banco só as linhas alteradas, novas ou
+    excluídas (menos de 1 KB para uma correção). A tela e a nuvem juntam a cópia com a diferença;
+  - as rotinas da nuvem passaram a pegar as listas pelo portal (cópia guardada + diferença), e não mais direto do banco;
+  - conferido com dados reais: cópia + diferença dá exatamente a lista inteira refeita, valor a valor, nas duas listas.
+
 - **Supabase bloqueado por cota de tráfego** (visto pelo usuário: painéis só até 23/11 e alguns de 27/11): desde 27/11 às 19:10 o
   Supabase recusa as chamadas ("exceed_egress_quota": o plano gratuito tem 5 GB de tráfego de saída por mês). Com isso as rotinas
   da nuvem pararam (o D-1 de 27, 28 e 29/11 não entrou) e o portal, sem o banco, caía na cópia antiga das planilhas. Correção no

@@ -5,6 +5,7 @@
 // como um lote para o vigia gravar na Base_copia. Preço por litro = preço médio do estoque do tanque (lib/bomba.js).
 import { carregarDados, esc, placaDesabilitada } from '../lib/dados.js';
 import { NOME_TANQUE, COMBUSTIVEL_DO_TANQUE, calcularEstoque, tanqueDe, minutosDe, minutosDaLinha, normPlaca, fmtMinutos, fmtQuando, agoraLocal } from '../lib/bomba.js';
+import { juntarDiferenca } from '../lib/listas.js';   // listas por diferença (30/11/2026)
 
 const PLACA_OK = /^[A-Z]{3}\d[A-Z0-9]\d{2}$/;
 const SEM_MOTORISTA = '(sem motorista)';
@@ -14,7 +15,7 @@ async function obter(url) {
   if (r.status === 401 || r.redirected) { location.href = '/?entrar=1'; throw new Error('sessão'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erro || 'Não foi possível carregar (' + r.status + ').');
-  return j;
+  return juntarDiferenca(j);
 }
 const num = (v, c = 0) => (v === null || v === undefined || !isFinite(v) ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c }));
 const lerNum = (s, inteiro) => {

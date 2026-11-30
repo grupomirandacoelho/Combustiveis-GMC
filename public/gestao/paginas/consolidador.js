@@ -5,6 +5,7 @@
 import { esc, fmt } from '../lib/dados.js';
 import * as CORE from '../lib/consolidador.js';
 import { carregarSheetJS } from '../lib/sheetjs.js';
+import { juntarDiferenca } from '../lib/listas.js';   // listas por diferença (30/11/2026)
 
 // arquivos das plataformas (os mesmos do "Consolidador de Abastecimentos.html"); cada um é opcional no consolidar()
 const ARQUIVOS = [
@@ -43,7 +44,7 @@ export async function montar(ctx) {
         if (r.status === 401 || r.redirected) { location.href = '/?entrar=1'; throw new Error('sessão'); }
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.erro || 'Não foi possível carregar o histórico dos abastecimentos (' + r.status + ').');
-        return j;
+        return juntarDiferenca(j);
       }),
       carregarInfo(),
       carregarSheetJS(),

@@ -4,13 +4,14 @@
 // "Editar" cadastram a bomba, o posto e os tanques.
 import { carregarDados, esc } from '../lib/dados.js';
 import { NOME_TANQUE, calcularEstoque, fmtMinutos, fmtQuando, agoraLocal, linhasDaCopia, juntarLinhas } from '../lib/bomba.js';
+import { juntarDiferenca } from '../lib/listas.js';   // listas por diferença (30/11/2026)
 
 async function obter(url) {
   const r = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
   if (r.status === 401) { location.href = '/?entrar=1'; throw new Error('sessão'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erro || 'Não foi possível carregar (' + r.status + ').');
-  return j;
+  return juntarDiferenca(j);
 }
 const num = (v, c = 0) => (v === null || v === undefined || !isFinite(v) ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c }));
 const lerNum = (s) => { const t = String(s ?? '').trim().replace(/\./g, '').replace(',', '.'); return t === '' ? null : Number(t); };

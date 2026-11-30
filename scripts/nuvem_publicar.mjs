@@ -31,6 +31,7 @@ export const COPIAS = {
   'push.js': 'lib/nuvem/push.js',
   'webpush.js': 'lib/nuvem/webpush.js',
   'notificacao.js': 'public/gestao/lib/notificacao.js',
+  'listas.js': 'public/gestao/lib/listas.js',   // listas por diferença (30/11/2026)
   'dados.js': 'public/gestao/lib/dados.js',
   'bomba.js': 'public/gestao/lib/bomba.js',
   'gesto.js': 'public/gestao/lib/gesto.js',

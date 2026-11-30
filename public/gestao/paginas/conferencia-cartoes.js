@@ -9,6 +9,7 @@ import { fmt, esc } from '../lib/dados.js';
 import { normFuel, normKey, chaveCadeia } from '../lib/consolidador.js';
 import { seloCartao } from '../lib/cartoes.js';
 import { botoesMaisMenos } from '../lib/filtros.js';
+import { juntarDiferenca } from '../lib/listas.js';   // listas por diferença (30/11/2026)
 
 const ROTULO = { F: 'Placa', Q: 'Hodômetro', O: 'Litros', T: 'Valor' };
 const ABAS = [
@@ -65,7 +66,7 @@ async function buscarJson(url, oque) {
   if (r.status === 401 || r.redirected) { location.href = '/?entrar=1'; throw new Error('sessão'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erro || 'Não foi possível carregar ' + oque + ' (' + r.status + ').');
-  return j;
+  return juntarDiferenca(j);
 }
 async function correcaoDoCartao(item, valores) {
   if (!listaBase) listaBase = await buscarJson('/gestao/dados/base-copia.json', 'a lista dos abastecimentos');

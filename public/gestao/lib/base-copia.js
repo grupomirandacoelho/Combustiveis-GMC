@@ -2,6 +2,7 @@
 // (/api/base-copia; o vigia grava na planilha). Usado pelo Programa PRIME (trocar motorista, coluna L) e pelo Mapa de calor
 // (trocar a unidade / centro de custo, coluna AD = INFORMAÇÃO ADICIONAL 3). O resto do portal muda quando a Base for
 // atualizada a partir da Base_copia; até lá as telas mostram a troca por cima (trocasPorMinuto).
+import { juntarDiferenca } from './listas.js';   // listas por diferença (30/11/2026)
 const limparPlaca = (s) => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 let lista = null;   // promessa da lista da Base_copia (só baixa quando alguém vai corrigir)
 
@@ -11,7 +12,7 @@ function carregarLista() {
       if (r.status === 401 || r.redirected) { location.href = '/?entrar=1'; throw new Error('sessão'); }
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.erro || 'Não foi possível carregar a lista dos abastecimentos (' + r.status + ').');
-      return j;
+      return juntarDiferenca(j);
     }).catch((e) => { lista = null; throw e; });
   }
   return lista;

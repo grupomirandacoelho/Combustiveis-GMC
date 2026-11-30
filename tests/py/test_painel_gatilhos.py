@@ -30,8 +30,8 @@ class GatilhosDoPainel(unittest.TestCase):
             self.assertIsNotNone(corpo, nome)
             lidas |= {t.lower() for t in re.findall(r'(?:from|join)\s+((?:public|gestao)\.[a-z_]+)', corpo, re.I)}
         lidas -= PROPRIAS
-        gatilho = open(os.path.join(MIG, '20261125235000_painel_so_quando_muda.sql'), encoding='utf-8').read()
-        com_gatilho = {t.lower() for t in re.findall(r'create trigger painel_mudou .*? on ((?:public|gestao)\.[a-z_]+)', gatilho, re.I)}
+        # gatilhos de todas as migrações (30/11/2026: a tabela de exclusões das listas por diferença ganhou o seu na migração dela)
+        com_gatilho = {t.lower() for sql in sqls for t in re.findall(r'create trigger painel_mudou .*? on ((?:public|gestao)\.[a-z_]+)', sql, re.I | re.S)}
         self.assertTrue(lidas, 'nenhuma tabela encontrada')
         self.assertEqual(lidas - com_gatilho, set())
 

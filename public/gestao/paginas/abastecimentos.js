@@ -21,6 +21,7 @@ import { normFuel, normKey, chaveCadeia } from '../lib/consolidador.js';
 import { carregarExcelJS, linhaPlanilha, montarPlanilha, confere } from '../lib/exportar-base.js';
 import { salvar } from '../lib/baixar.js';
 import { confirmar } from '../lib/confirmar.js';
+import { juntarDiferenca } from '../lib/listas.js';   // listas por diferença (30/11/2026)
 
 const POR_PAGINA = 60;   // linhas desenhadas por vez; a tabela tem rolagem própria e carrega o próximo lote ao chegar no fim
 const CAMPO = { E: 'serial', F: 'placa', L: 'mot', O: 'litros', P: 'vl', Q: 'hodo', R: 'km', S: 'kml', T: 'valor', AB: 'inf1', AD: 'inf3' };
@@ -82,7 +83,7 @@ async function buscarLista() {
   if (r.status === 401 || r.redirected) { location.href = '/?entrar=1'; throw new Error('sessão'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erro || 'Não foi possível carregar a lista dos abastecimentos (' + r.status + ').');
-  return j;
+  return juntarDiferenca(j);
 }
 async function buscarAlteracoes() {
   const r = await fetch('/api/base-copia', { credentials: 'same-origin', cache: 'no-store' });

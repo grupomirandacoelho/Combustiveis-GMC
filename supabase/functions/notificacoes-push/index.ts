@@ -8,6 +8,7 @@ import { planejar, precisa } from '../_shared/push.js';
 import { enviarPush } from '../_shared/webpush.js';
 import { decodificar } from '../_shared/dados.js';
 import { calcularEstoques } from '../_shared/notificacao.js';
+import { juntarDiferenca } from '../_shared/listas.js';
 
 const MAX_ENVIOS = 300;   // por rodada (segurança contra uma regra que dispare para muita gente de uma vez)
 
@@ -26,7 +27,7 @@ rotina('notificacoes-push', async ({ modo }) => {
     dados = decodificar(bruto, tr, { tempoReal: true });   // avisos são de operação: com as transações de hoje (estoque, preço)
   }
   if (p.estoque && c.bomba && dados) {
-    const copia = await arquivo('base-copia').catch(() => null);
+    const copia = await arquivo('base-copia').then(juntarDiferenca).catch(() => null);   // pode vir como {base, delta} (30/11/2026)
     estoques = calcularEstoques({ dados, bases: c.bomba.bases, movimentacoes: c.bomba.movimentacoes, manuais: c.bomba.manuais, copia });
   }
   const cache = await cacheNuvem('push:');

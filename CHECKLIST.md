@@ -214,7 +214,8 @@ Plano, inventário e decisões (25/11/2026): `docs/MIGRACAO-15-3.md`.
 - [x] Preço bomba interna: "Lançar negociação" e "Adicionar fornecedor" só com as praças (com negociação ou fornecedor), não o cadastro inteiro de unidades (23/11/2026).
 
 ## 16. Espaço do Supabase
-- [ ] 30/11/2026: projeto bloqueado por cota de tráfego (exceed_egress_quota) desde 27/11 19:10. Usuário decide: plano Pro ou esperar o ciclo. Depois: reduzir o tráfego (listas do Editar abastecimentos e do Consolidador, 6 MB cada, baixadas a cada alteração) e repor o D-1 de 27–29/11 (a nuvem relê sozinha até 40 dias). (25/11/2026; plano gratuito = 500 MB, em 25/11: 334 MB)
+- [ ] 30/11/2026: projeto bloqueado por cota de tráfego (exceed_egress_quota) desde 27/11 19:10. Usuário decide: plano Pro ou esperar o ciclo. Depois de liberado: conferir o D-1 de 27–29/11 (a nuvem relê sozinha até 40 dias), publicar os dashboards e acompanhar o tráfego.
+- [x] Listas por diferença (30/11/2026): migração `20261130120000`, `lib/dados-painel.js` (cópia + diferença), `public/gestao/lib/listas.js`, nuvem pelo portal. (25/11/2026; plano gratuito = 500 MB, em 25/11: 334 MB)
 - [x] Limpeza diária do histórico do pg_cron (mais de 7 dias).
 - [x] Tirar a ANP do espelho (`supabase_sync.py`) e da carga (`gestao_carga.py`) e apagar `public.anp_precos` e `gestao.anp_precos` (89 MB; o site não usa). Feito 25/11.
 - [ ] Apagar `backup.base_transacoes_20261119` (33 MB) depois de 01/12 (a conferência banco x planilha termina em 27/11; a cópia fica uns dias a mais por segurança).

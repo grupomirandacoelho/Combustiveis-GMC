@@ -12,6 +12,7 @@ import { carregarDados, esc, ehDiesel } from './dados.js';
 import { NOME_TANQUE, calcularEstoque, linhasDaCopia, juntarLinhas } from './bomba.js';
 import { arrastarParaFechar } from './gesto.js';
 import { NOME_UNIDADE, unidadeDe as codigoUnidade, daUnidade } from './unidades.js';
+import { juntarDiferenca } from './listas.js';   // listas por diferença (30/11/2026)
 
 const MAX_NA_TELA = 3;
 const ICONE = { info: 'i-info', alerta: 'i-alerta', critico: 'i-alerta' };
@@ -417,7 +418,7 @@ export function calcularEstoques({ dados, bases, movimentacoes, manuais, copia }
 // as bases que o login vê (as rotas já filtram por login)
 export async function carregarEstoques() {
   const [d, b, m, a, c] = await Promise.all([carregarDados({ tempoReal: true }), obter('/api/bomba/bases'), obter('/api/bomba/movimentacoes'), obter('/api/bomba/abastecimentos'),
-    fetch('/gestao/dados/base-copia.json', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+    fetch('/gestao/dados/base-copia.json', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then(juntarDiferenca).catch(() => null)]);
   return calcularEstoques({ dados: d, bases: b.bases, movimentacoes: m.movimentacoes, manuais: a.abastecimentos, copia: c });
 }
 // carrega só o que as regras usam; o que o login não pode ver fica null (o tipo não dispara para ele)
