@@ -6,6 +6,11 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 30/11/2026
 
+- **Exportação com os litros sem casas decimais** (usuário: "Os abastecimentos estão saindo sem as casas decimais da litragem do
+  dia 19/11 pra frente"): os litros no banco e nas APIs estavam certos (os redondos, como 134 ou 200, vêm assim da Ticket); o
+  problema era o formato da coluna LITROS na planilha exportada, que saía em "Geral" — colada na Base.xlsx, aparecia "134" em vez
+  de "134,00". Agora a exportação usa os mesmos formatos das linhas da Base: LITROS com 2 casas, VL/LITRO do cartão físico com
+  3 casas (R$ 6,779) e DATA REF em hora. Exportação de 19/11 a 29/11 (704 abastecimentos) refeita e enviada.
 - **Portal fora do ar por limite diário do D1** (usuário: "O site caiu"): a lista de correções do Editar abastecimentos lia a tabela
   inteira a cada consulta e era consultada a cada 10 s enquanto havia correção aguardando — e, com o Supabase bloqueado, elas não
   saíam desse estado. Foram 6,3 milhões de linhas lidas hoje (o limite gratuito é 5 milhões por dia); o portal volta sozinho à

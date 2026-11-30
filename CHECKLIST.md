@@ -253,5 +253,6 @@ Decisões do usuário: começar pela equipe de gestão (depois os motoristas); e
 - [x] Medidor da média: linha "% da meta" embaixo do arco, sem sobrepor (26/11/2026).
 - [x] Textos da tela sem Base/Base_copia/planilha/vigia (27/11/2026; teste `textos-sem-planilha.test.mjs`).
 - [x] Erros no console ao trocar de tela rápido: corrigido 27/11 no roteador (área nova a cada navegação, só a montagem mais recente vale) e no endereço (`trocarEndereco`); teste `navegacao-telas.test.mjs`.
+- [x] Exportação do Editar abastecimentos com LITROS em 2 casas, VL/LITRO da Ticket em 3 e DATA REF em hora, como a Base.xlsx (30/11/2026).
 - [ ] Usuário: conferir no Android se a notificação mostra o símbolo do grupo na barra (abrir o app uma vez para atualizar).
 

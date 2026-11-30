@@ -8,19 +8,20 @@
 
 const EXCELJS = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
 
-// [título, largura, formato] de A a AV (lidos da Base_copia em 18/11/2026); formato null = Geral
+// [título, largura, formato] de A a AV (lidos da Base_copia em 18/11/2026); formato null = Geral. 30/11/2026: LITROS com 2 casas (#,##0.00)
+// e DATA REF em h:mm:ss, como as linhas da Base.xlsx (pedido do usuário: "estão saindo sem as casas decimais da litragem")
 export const COLUNAS = [
   ['CODIGO TRANSACAO', 12.71, '0'], ['FORMA DE PAGAMENTO', 13.14, null], ['CODIGO CLIENTE', 9.43, '0'], ['NOME REDUZIDO', 16.29, null],
   ['DATA TRANSACAO', 18.71, 'dd/mm/yyyy\\ hh:mm:ss'], ['PLACA', 11.86, null], ['TIPO FROTA', 2.86, null], ['MODELO VEICULO', 2.14, null],
   ['NUMERO FROTA', 2.86, null], ['ANO', 5.29, '0'], ['MATRICULA', 6, '0'], ['NOME MOTORISTA', 30.29, null], ['SERVICO', 3.43, null],
-  ['TIPO COMBUSTIVEL', 14.14, null], ['LITROS', 10.71, null], ['VL/LITRO', 11.43, '"R$"\\ #,##0.00'], ['HODOMETRO OU HORIMETRO', 10.14, '0'],
+  ['TIPO COMBUSTIVEL', 14.14, null], ['LITROS', 10.71, '#,##0.00'], ['VL/LITRO', 11.43, '"R$"\\ #,##0.00'], ['HODOMETRO OU HORIMETRO', 10.14, '0'],
   ['KM RODADOS OU HORAS TRABALHADAS', 7.71, '0'], ['KM/LITRO OU LITROS/HORA', 16.29, '##,###,##0.000000'], ['VALOR EMISSAO', 13, '\\R\\$\\ * #,##0.00'],
   ['CODIGO ESTABELECIMENTO', 9.57, '0'], ['NOME ESTABELECIMENTO', 30.29, null], ['TIPO ESTABELECIMENTO', 30, null], ['ENDERECO', 45.43, null],
   ['BAIRRO', 24.29, null], ['CIDADE', 26, null], ['UF', 15.71, null], ['INFORMACAO ADIDIONAL 1', 32.43, null], ['INFORMACAO ADIDIONAL 2', 21.14, null],
   ['INFORMACAO ADIDIONAL 3', 33.43, null], ['INFORMACAO ADIDIONAL 4', 15.71, null], ['INFORMACAO ADIDIONAL 5', 13, null], ['FORMA TRANSACAO', 13, null],
   ['CODIGO LIBERACAO RESTRICAO', 13, null], ['SERIE POS', 8.86, null], ['NUMERO CARTAO', 20.29, null], ['FAMILIA VEICULO', 8.86, null],
   ['GRUPO RESTRICAO', 13, null], ['CODIGO EMISSORA', 13, null], ['RESPONSAVEL', 13, null], ['ANO', 10.86, null], ['MÊS', 8.86, null],
-  ['CAMPANHA', 13, null], ['COD UNID.', 22.29, null], ['DATA REF', 13, 'mm-dd-yy'], ['DEF POSTO', 12.43, null], ['', 13, null], ['', 13, null],
+  ['CAMPANHA', 13, null], ['COD UNID.', 22.29, null], ['DATA REF', 13, 'h:mm:ss'], ['DEF POSTO', 12.43, null], ['', 13, null], ['', 13, null],
 ];
 
 // colunas que na planilha são número mas no banco vieram como texto (ex.: matrícula)
@@ -79,8 +80,10 @@ const ALINHA = 'r l r l c l l l l r l l l l r r r r r r r l - l - l l l l l l l 
 const HORIZONTAL = { r: 'right', l: 'left', c: 'center' };
 export const corDoCartao = (forma) => CORES_CARTAO[String(forma ?? '').trim().toUpperCase()] || null;
 // estilo de uma célula de dados: coluna (1 = A) e forma de pagamento da linha
+// VL/LITRO do cartão físico (Ticket) com 3 casas, como na Base.xlsx (o preço da Ticket vem com até 3 casas: 6,779)
+export const FORMATO_POR_CARTAO = { 16: { 'CARTAO FISICO': '\\R\\$\\ * #,##0.000' } };
 export function estiloCelula(coluna, forma) {
-  const [, , formato] = COLUNAS[coluna - 1];
+  const formato = FORMATO_POR_CARTAO[coluna]?.[String(forma ?? '').trim().toUpperCase()] || COLUNAS[coluna - 1][2];
   const h = HORIZONTAL[ALINHA[coluna - 1]];
   const cor = coluna <= COLUNAS_PINTADAS ? corDoCartao(forma) : null;
   return { font: { name: 'Arial', size: 8 }, ...(formato ? { numFmt: formato } : {}), ...(h ? { alignment: { horizontal: h } } : {}),
@@ -101,7 +104,7 @@ export function montarPlanilha(ExcelJS, linhas) {
   // mexer no estilo compartilhado da coluna)
   const estilos = new Map();
   const estilo = (c, forma) => {
-    const k = c + '|' + (corDoCartao(forma) || '');
+    const k = c + '|' + (corDoCartao(forma) || '') + '|' + (FORMATO_POR_CARTAO[c] ? String(forma ?? '').trim().toUpperCase() : '');
     if (!estilos.has(k)) estilos.set(k, estiloCelula(c, forma));
     return estilos.get(k);
   };

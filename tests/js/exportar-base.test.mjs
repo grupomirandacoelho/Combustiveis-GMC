@@ -99,3 +99,15 @@ test('estiloCelula: cor da linha por cartão (A..AU), alinhamento e formato de c
   assert.equal(estiloCelula(1, 'Cartao Fisico').fill, undefined);
   assert.equal(estiloCelula(1, 'Cartao Fisico').font.name, 'Arial');
 });
+
+// 30/11/2026 (pedido do usuário: "Os abastecimentos estão saindo sem as casas decimais da litragem do dia 19/11 pra frente"):
+// a Base.xlsx mostra LITROS com 2 casas (#,##0.00); a exportação saía em Geral (134 em vez de 134,00). VL/LITRO do cartão físico
+// com 3 casas e DATA REF em h:mm:ss, como as linhas da Base.
+test('formatos iguais à Base.xlsx: LITROS 2 casas, VL/LITRO da Ticket 3 casas, DATA REF h:mm:ss', async () => {
+  const { estiloCelula, COLUNAS } = await import('../../public/gestao/lib/exportar-base.js');
+  assert.equal(COLUNAS[14][0], 'LITROS');
+  for (const f of ['Cartao Fisico', 'TRUCKPAG', 'VIBRA', 'VELOE']) assert.equal(estiloCelula(15, f).numFmt, '#,##0.00', f);
+  assert.equal(estiloCelula(16, 'Cartao Fisico').numFmt, '\\R\\$\\ * #,##0.000');
+  assert.equal(estiloCelula(16, 'TRUCKPAG').numFmt, '"R$"\\ #,##0.00');
+  assert.equal(estiloCelula(45, 'VIBRA').numFmt, 'h:mm:ss');
+});
