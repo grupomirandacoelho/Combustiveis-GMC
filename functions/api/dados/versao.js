@@ -27,6 +27,13 @@ export async function onRequestGet({ request, env }) {
       return json({ versao: versaoDoEtag(b.etag) + (pub ? '' : mais), geradoEm: b.v.geradoEm || null, linhas: b.v.linhas ?? null, origem: 'banco',
         publicadoAte: pub, status: null, ...resto, ...(pub ? { tempoReal: null } : {}) });
     }
+    // banco fora do ar (30/11/2026): o portal entrega a última cópia guardada (lib/dados-painel.js); a versão é a dela, para o aviso
+    // "Atualizar: dados novos" não ficar aceso à toa
+    const g = await env.DADOS.getWithMetadata('abastecimentos-nuvem', 'stream').catch(() => null);
+    if (g && g.value && g.value.cancel) g.value.cancel();
+    if (g && g.metadata && g.metadata.etag) {
+      return json({ versao: versaoDoEtag(g.metadata.etag), geradoEm: null, linhas: null, origem: 'banco (cópia guardada)', status: null, ...resto, tempoReal: null });
+    }
   }
   const versao = info && info.versao ? info.versao + mais : null;
   return json({ ...(info || {}), versao, status: status || null, ...resto });

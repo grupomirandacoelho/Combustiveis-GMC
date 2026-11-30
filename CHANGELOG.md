@@ -4,6 +4,14 @@ Toda alteração pedida e feita no portal Gestão de Combustível, da mais nova 
 Cada alteração nova entra no topo, com a data, o que foi pedido e o que mudou. O detalhe técnico de cada item continua
 no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
+## 30/11/2026
+
+- **Supabase bloqueado por cota de tráfego** (visto pelo usuário: painéis só até 23/11 e alguns de 27/11): desde 27/11 às 19:10 o
+  Supabase recusa as chamadas ("exceed_egress_quota": o plano gratuito tem 5 GB de tráfego de saída por mês). Com isso as rotinas
+  da nuvem pararam (o D-1 de 27, 28 e 29/11 não entrou) e o portal, sem o banco, caía na cópia antiga das planilhas. Correção no
+  portal: sem o banco, ele entrega a última cópia boa guardada (painéis até 26/11, publicação de 27/11; lista do Editar
+  abastecimentos e histórico do Consolidador de 27/11). Para voltar ao normal é preciso liberar o projeto no Supabase.
+
 ## 27/11/2026
 
 - **Tempo conectado** (pedido do usuário): motoristas ficam conectados por **90 dias** (eram 30); a gestão, com "Manter conectado"
