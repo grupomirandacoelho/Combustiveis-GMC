@@ -9,7 +9,7 @@
 import { carregarDados, fmt, esc, fmtDia, diaIso, placaDesabilitada } from '../lib/dados.js';
 import { htmlApoio, botoesMaisMenos } from '../lib/filtros.js';
 import { ligarBaixar } from '../lib/baixar.js';
-import { kmReal, pareceVirada, ehVirada, textoAjuste } from '../lib/hodometro.js';
+import { kmReal, quedaDeVirada, ehVirada, textoAjuste } from '../lib/hodometro.js';
 
 const POR_PAGINA = 50;
 const hora = (seg) => (seg === null || seg === undefined ? '' : String(Math.floor(seg / 3600)).padStart(2, '0') + ':' + String(Math.floor(seg / 60) % 60).padStart(2, '0'));
@@ -84,7 +84,7 @@ export async function montar(ctx) {
       // queda que parece virada e ainda não foi marcada (a mais recente)
       let candidata = null;
       for (let i = 1; i < ls.length; i++) {
-        if (pareceVirada(ls[i - 1].hodometro, ls[i].hodometro) && !vs.some((x) => x.dia === ls[i].dia)) candidata = { antes: ls[i - 1], depois: ls[i] };
+        if (quedaDeVirada(ls, i) && !vs.some((x) => x.dia === ls[i].dia)) candidata = { antes: ls[i - 1], depois: ls[i] };
       }
       return {
         placa, km: ult.hodometro, dia: ult.dia, seg: ult.seg, leituras: ls,

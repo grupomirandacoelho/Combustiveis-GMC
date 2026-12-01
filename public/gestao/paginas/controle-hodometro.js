@@ -9,7 +9,7 @@
 import { carregarDados, fmt, esc, fmtDia, diaIso, isoParaDia } from '../lib/dados.js';
 import { tabelaOrdenavel } from '../lib/tabela.js';
 import { confirmar } from '../lib/confirmar.js';
-import { MILHAO, kmReal, ajustesPorPlaca, pareceVirada, textoAjuste, normPlaca } from '../lib/hodometro.js';
+import { MILHAO, kmReal, ajustesPorPlaca, quedaDeVirada, textoAjuste, normPlaca } from '../lib/hodometro.js';
 
 const lerKm = (s) => { const t = String(s ?? '').replace(/\D/g, ''); return t ? Number(t) : null; };
 async function api(metodo, corpo) {
@@ -47,7 +47,7 @@ export async function montar(ctx) {
       const real = kmReal(ult.hodometro, ult.dia, vs);
       let queda = null;   // queda que parece virada, sem ajuste entre as duas leituras
       for (let i = 1; i < ls.length; i++) {
-        if (pareceVirada(ls[i - 1].hodometro, ls[i].hodometro) && !vs.some((a) => a.dia >= ls[i - 1].dia && a.dia <= ls[i].dia)) queda = { antes: ls[i - 1], depois: ls[i] };
+        if (quedaDeVirada(ls, i) && !vs.some((a) => a.dia >= ls[i - 1].dia && a.dia <= ls[i].dia)) queda = { antes: ls[i - 1], depois: ls[i] };
       }
       const prev = info.preventiva[placa] || null;
       const avisos = [];

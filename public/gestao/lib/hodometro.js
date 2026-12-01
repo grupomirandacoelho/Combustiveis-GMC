@@ -28,6 +28,10 @@ export function ajustesPorPlaca(ajustes) {
 }
 // queda que parece virada: a leitura anterior passava de 900 mil e a nova é menor que 200 mil
 export const pareceVirada = (antes, depois) => antes >= 900000 && depois < 200000;
+// queda entre as leituras i-1 e i (lista {hodometro} em ordem de data) que parece virada: além da queda, a leitura de antes da alta também
+// tem de estar alta. Um pico isolado no meio de leituras baixas é digitação errada, não virada (01/12/2026: TCJ2F69 76.565 -> 902.985 ->
+// 78.229; SIE2E17 92.746 -> 930.000 -> 93.168; SIE2E14 93.688 -> 999.999 -> 90.370)
+export const quedaDeVirada = (ls, i) => i > 0 && pareceVirada(ls[i - 1].hodometro, ls[i].hodometro) && (i < 2 || ls[i - 2].hodometro >= 900000);
 // "virou 1 milhão" / "+350.000 km" / "−12.000 km"
 export function textoAjuste(a) {
   if (ehVirada(a)) return 'virou 1 milhão';

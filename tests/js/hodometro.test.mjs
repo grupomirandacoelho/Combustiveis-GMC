@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { kmReal, ajustesPorPlaca, textoAjuste, vale } from '../../public/gestao/lib/hodometro.js';
+import { kmReal, ajustesPorPlaca, textoAjuste, vale, quedaDeVirada } from '../../public/gestao/lib/hodometro.js';
 import { sha256 } from '../../lib/auth.js';
 import { CATALOGO, USAM_DADOS } from '../../lib/permissoes.js';
 import * as Hodo from '../../functions/api/hodometro.js';
@@ -28,6 +28,15 @@ test('KM real: virada soma 1 milhão (no dia, só nas leituras já baixas); ajus
   assert.equal(textoAjuste(virada), 'virou 1 milhão');
   assert.equal(textoAjuste({ km: 350000 }), '+350.000 km');
   assert.equal(textoAjuste({ km: -12000 }), '−12.000 km');
+});
+
+test('virada x digitação errada: só é virada quando as leituras de antes da queda também estavam altas', () => {
+  const h = (...v) => v.map((hodometro) => ({ hodometro }));
+  assert.equal(quedaDeVirada(h(999461, 999697, 195), 2), true);           // OQW8485
+  assert.equal(quedaDeVirada(h(999459, 81), 1), true);                    // só uma leitura antes
+  assert.equal(quedaDeVirada(h(76565, 902985, 78229), 2), false);         // TCJ2F69: pico digitado errado
+  assert.equal(quedaDeVirada(h(93688, 999999, 90370), 2), false);         // SIE2E14
+  assert.equal(quedaDeVirada(h(500000, 480000), 1), false);
 });
 
 const PASTA = new URL('../../migrations/', import.meta.url);
