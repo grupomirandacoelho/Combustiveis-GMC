@@ -73,6 +73,7 @@ export async function onRequestGet({ request, env }) {
       unidade_do_cadastro: cadastro.has(v.placa) })),
     revisoes: revisoes.results,
     ajustes: ajustes.results,
+    unidades_cadastro: Object.fromEntries(cadastro),   // placa -> unidade (para a placa nova já entrar na unidade do cadastro)
     pode: { registrar: pode(u, 'manutencao-preventivas-editar', 'manutencao-planos-editar'), configurar: pode(u, 'manutencao-planos-editar') },
   });
 }

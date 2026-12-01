@@ -198,5 +198,16 @@ test('unidade de cada placa segue o cadastro de placas, com as alterações pend
   await pedir('tadm', { acao: 'veiculo', veiculo: { placa: 'GWI0H00', plano_id: pid, unidade: 'SA' } });
   const v = (await pedir('teq')).j.veiculos[0];
   assert.deepEqual([v.unidade, v.unidade_do_cadastro], ['SA', false]);
+  assert.deepEqual((await pedir('teq')).j.unidades_cadastro, {}, 'mapa do cadastro para a placa nova (vazio sem cadastro)');
   assert.match(fs.readFileSync('public/gestao/paginas/manutencao-planos.js', 'utf8'), /if \(v\.unidade_do_cadastro\) \{ f\.unidade\.readOnly = true;/);
+});
+
+test('Planos de preventiva: filtro Unidade nas placas e placa nova na unidade do cadastro', () => {
+  // usuário (01/12/2026): "Faça o mesmo nos Planos de preventiva"
+  const s = fs.readFileSync('public/gestao/paginas/manutencao-planos.js', 'utf8');
+  assert.match(s, /<select id="mpv-unidade"><option value="">Todas as unidades<\/option><\/select>/);
+  assert.match(s, /\(!filtro\.unidade \|\| \(v\.unidade \|\| SEM_UNIDADE\) === filtro\.unidade\)/);
+  assert.match(s, /el\('mpv-unidade'\)\.addEventListener\('change'/);
+  assert.match(s, /const cad = info\.unidades_cadastro \|\| \{\};/);
+  assert.match(s, /if \(tem\) f\.unidade\.value = cad\[p\] \|\| '';/);
 });

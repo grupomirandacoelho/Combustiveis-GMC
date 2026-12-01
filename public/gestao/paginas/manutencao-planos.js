@@ -6,6 +6,8 @@
 //  - Placas: plano, unidade, marca/modelo, KM de início (placa sem revisão registrada), dentro ou fora do controle; "Revisões" abre
 //    todas as revisões da placa (situação e KM previsto de cada uma, que pode ser diferente do plano).
 // Edição: permissão manutencao-planos-editar. Dados em /api/manutencao (D1, migração 0041).
+// 01/12/2026 (usuário: "Faça o mesmo nos Planos de preventiva"): unidade de cada placa = a do cadastro de placas (vem da API), filtro
+// "Unidade" nas placas e placa nova já entra na unidade do cadastro.
 // 01/12/2026 (usuário): as duas listas sem rolagem lateral e com rolagem própria, como o Acompanhamento (gestao.css .mn-rolagem/.mn-tabela).
 import { carregarDados, fmt, esc } from '../lib/dados.js';
 import { tabelaOrdenavel } from '../lib/tabela.js';
@@ -29,7 +31,8 @@ export async function montar(ctx) {
   }
   const kms = kmAtualPorPlaca(dados ? dados.linhas : [], info.ajustes);   // km real (com a virada de 1 milhão)
   const editar = info.pode.configurar;
-  const filtro = { plano: '', busca: '' };
+  const filtro = { plano: '', unidade: '', busca: '' };
+  const SEM_UNIDADE = '(sem unidade)';
 
   pagina.innerHTML = `
     <section class="painel painel-tabela">
@@ -43,6 +46,7 @@ export async function montar(ctx) {
         ${editar ? '<button type="button" class="btn btn-principal" id="mpv-nova"><svg aria-hidden="true"><use href="#i-mais"/></svg><span class="txt">Adicionar placa</span></button>' : ''}</div>
       <div class="tabela-ferramentas mn-ferramentas">
         <label class="campo-form"><span>Plano</span><select id="mpv-plano"><option value="">Todos os planos</option></select></label>
+        <label class="campo-form"><span>Unidade</span><select id="mpv-unidade"><option value="">Todas as unidades</option></select></label>
         <label class="campo-form"><span>Buscar</span><input id="mpv-busca" type="search" autocomplete="off" placeholder="Placa, unidade ou modelo"></label>
       </div>
       <div class="tabela-rolagem mn-rolagem"><table class="dados mn-tabela" id="mpv-placas"></table></div>
@@ -94,8 +98,13 @@ export async function montar(ctx) {
     el('mpl-conta').textContent = fmt.int(info.planos.length) + (info.planos.length === 1 ? ' plano' : ' planos');
     tPlanos.atualizar(info.planos);
     el('mpv-plano').innerHTML = '<option value="">Todos os planos</option>' + info.planos.map((p) => '<option value="' + p.id + '"' + (String(p.id) === filtro.plano ? ' selected' : '') + '>' + esc(p.nome) + '</option>').join('');
+    // unidade: a do cadastro de placas (como no Acompanhamento de preventivas); placa sem unidade fica em "(sem unidade)"
+    const unidades = [...new Set(info.veiculos.map((v) => v.unidade || SEM_UNIDADE))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    if (filtro.unidade && !unidades.includes(filtro.unidade)) filtro.unidade = '';
+    el('mpv-unidade').innerHTML = '<option value="">Todas as unidades</option>' + unidades.map((u) => '<option value="' + esc(u) + '"' + (u === filtro.unidade ? ' selected' : '') + '>' + esc(u) + '</option>').join('');
     const t = filtro.busca.trim().toUpperCase();
     const ls = info.veiculos.filter((v) => (!filtro.plano || String(v.plano_id) === filtro.plano) &&
+      (!filtro.unidade || (v.unidade || SEM_UNIDADE) === filtro.unidade) &&
       (!t || [v.placa, v.unidade, v.marca, v.modelo].some((x) => String(x || '').toUpperCase().includes(t))));
     el('mpv-conta').textContent = fmt.int(ls.length) + (ls.length === 1 ? ' placa' : ' placas');
     tPlacas.atualizar(ls);
@@ -250,9 +259,17 @@ export async function montar(ctx) {
       // a unidade segue o cadastro da placa (Cadastros > Placas); muda-se lá
       if (v.unidade_do_cadastro) { f.unidade.readOnly = true; f.unidade.title = 'Vem do cadastro da placa (Cadastros > Placas). Para mudar, altere lá.'; }
     }
+    const cad = info.unidades_cadastro || {};
     const mostrarKm = () => {
-      const k = kms.get(f.placa.value.toUpperCase().replace(/[^A-Z0-9]/g, ''));
+      const p = f.placa.value.toUpperCase().replace(/[^A-Z0-9]/g, ''), k = kms.get(p);
       dlg.querySelector('.mn-placa-km').textContent = k ? 'KM atual pelos abastecimentos: ' + fmt.int(k.km) + '.' : '';
+      // placa nova que está no cadastro: entra na unidade do cadastro (só leitura)
+      if (!v) {
+        const tem = Object.prototype.hasOwnProperty.call(cad, p);
+        if (tem) f.unidade.value = cad[p] || '';
+        f.unidade.readOnly = tem;
+        f.unidade.title = tem ? 'Vem do cadastro da placa (Cadastros > Placas). Para mudar, altere lá.' : '';
+      }
     };
     f.placa.addEventListener('input', mostrarKm); mostrarKm();
     dlg.querySelector('[data-cancelar]').addEventListener('click', () => dlg.close());
@@ -306,6 +323,7 @@ export async function montar(ctx) {
     }
   });
   el('mpv-plano').addEventListener('change', (e) => { filtro.plano = e.target.value; desenhar(); });
+  el('mpv-unidade').addEventListener('change', (e) => { filtro.unidade = e.target.value; desenhar(); });
   el('mpv-busca').addEventListener('input', (e) => { filtro.busca = e.target.value; desenhar(); });
 
   desenhar();

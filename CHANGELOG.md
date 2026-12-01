@@ -6,7 +6,9 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 01/12/2026
 
-- **Acompanhamento de preventivas separado pelas unidades do cadastro** (usuário: "siga a regra do cadastro dos veiculos para separar
+- **Planos de preventiva separados pelas unidades do cadastro** (usuário: "Faça o mesmo nos Planos de preventiva"): a lista "Placas no
+  controle" mostra a unidade do Cadastros > Placas e ganhou o filtro "Unidade"; ao adicionar uma placa que está no cadastro, a unidade já
+  vem preenchida com a dele (só leitura).- **Acompanhamento de preventivas separado pelas unidades do cadastro** (usuário: "siga a regra do cadastro dos veiculos para separar
   as unidades, ou seja, se uma placa X está em uma unidade Y ele precisa estar aparecendo nela nessa tela também"): a unidade de cada
   placa (coluna e filtro "Unidade") agora é a do Cadastros > Placas, com as alterações ainda não gravadas já valendo; antes era a
   sigla da planilha importada (BA, PA, SA...) ou vazia. Nos Planos de preventiva a unidade da placa passa a ser só leitura (muda-se no
