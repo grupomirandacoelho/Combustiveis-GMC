@@ -7,7 +7,7 @@ import { processar, USER_AGENT } from '../_shared/geo.js';
 
 rotina('geo-postos', async ({ modo }) => {
   const ligado = modo === 'ligado';
-  const cache = await cacheNuvem('geo:');
+  const cache = await cacheNuvem('geo:', 'banco');   // 'geo:candidatos' é gravado no banco pelo pg_cron (72 KB, 1x/hora)
   const r = await processar({
     ligado,
     hoje: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10),   // dia em Brasília

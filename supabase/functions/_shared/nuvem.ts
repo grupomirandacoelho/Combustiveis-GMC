@@ -5,6 +5,7 @@
 // Segredos: CHAVE_NUVEM, SYNC_TOKEN (token de sincronização do portal), SITE_URL, credenciais dos cartões. Nunca vão para o log.
 
 import { juntarDiferenca } from './listas.js';
+import { cachePortal } from './cache-portal.js';
 
 export const env = (k: string) => Deno.env.get(k) ?? '';
 
@@ -38,8 +39,11 @@ export async function portal(metodo: string, rota: string, corpo?: unknown) {
   return t ? JSON.parse(t) : {};
 }
 
-// cache de uma rotina em public.nuvem_cache (o que o vigia guarda em arquivos): lê tudo do prefixo de uma vez, grava item a item
-export async function cacheNuvem(prefixo: string) {
+// cache de uma rotina (o que o vigia guarda em arquivos): lê tudo do prefixo de uma vez, grava item a item.
+// 01/12/2026: no portal (D1, cache-portal.js), não mais em public.nuvem_cache — lido inteiro a cada rodada, era o maior tráfego de
+// saída do Supabase (~1,3 GB/dia). Só 'geo:' fica no banco ('banco'): o pg_cron grava 'geo:candidatos' lá (72 KB, 1x/hora).
+export async function cacheNuvem(prefixo: string, onde: 'portal' | 'banco' = 'portal') {
+  if (onde === 'portal') return cachePortal(portal, prefixo);
   const dados: Record<string, unknown> = (await rpc('gestao_nuvem_cache_ler', { p_prefixo: prefixo }, 60000)) || {};
   return {
     ler: async (nome: string, padrao: unknown) => (nome in dados ? dados[nome] : padrao),

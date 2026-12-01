@@ -237,6 +237,8 @@ D1 `push_inscricoes` (fora do espelho, como as sessões). Segredos VAPID_PUBLICA
 json dos 13 meses). `gestao_painel_motorista(p_nome)` devolve as linhas e os veículos do cadastro; `gestao_chaves_tempo_real(p_desde)`
 devolve as chaves placa|minuto|litros×100 para o vigia montar o tempo real sem repetir o banco. Execução só para `service_role`.
 
-`public.nuvem_cache` (nome com prefixo da rotina, valor jsonb, em): estado das rotinas da nuvem que no vigia fica em arquivos
+`public.nuvem_cache` (nome com prefixo da rotina, valor jsonb, em): desde 01/12/2026 só `geo:` (o pg_cron grava `geo:candidatos`);
+o estado das outras rotinas fica no D1 do portal (tabela `nuvem_cache`, migração 0039, rota `/api/sync/nuvem-cache`, lido por
+`lib/nuvem/cache-portal.js`), porque lido inteiro a cada rodada era o maior tráfego de saída do Supabase (~1,3 GB/dia).
 (`gestao_nuvem_cache_ler(prefixo)` devolve tudo de uma vez; `gestao_nuvem_cache_gravar`). `gestao_linhas_bomba(postos, desde)`: linhas
 A..AN das bombas internas para a planilha de rateio de cada nota.

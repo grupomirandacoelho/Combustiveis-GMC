@@ -27,6 +27,7 @@ export const COPIAS = {
   'conciliacao.js': 'lib/nuvem/conciliacao.js',
   'cadastros-cartoes.js': 'lib/nuvem/cadastros-cartoes.js',
   'geo.js': 'lib/nuvem/geo.js',   // busca de coordenadas no OpenStreetMap (25/11/2026)
+  'cache-portal.js': 'lib/nuvem/cache-portal.js',   // estado das rotinas no portal (D1), não no Supabase (01/12/2026)
   // notificações no celular (26/11/2026): o motor do sino do portal e o que ele usa, o planejamento e o envio (Web Push)
   'push.js': 'lib/nuvem/push.js',
   'webpush.js': 'lib/nuvem/webpush.js',

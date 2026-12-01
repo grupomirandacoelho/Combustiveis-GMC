@@ -4,7 +4,7 @@
 //  - histórico do Consolidador e lista da Base_copia do banco (gestao_dados_gerados), linhas das bombas por gestao_linhas_bomba;
 //  - tempo real e lista do rateio publicados pelo portal (/api/sync/kv), lotes do D-1 e correções do rateio pelas rotas de sempre;
 //  - modo 'simular': nada sai daqui (lotes, correções e publicações só ficam anotados na execução, para comparar com o vigia).
-import { rotina, rpc, gerado, portal, env, diaLocal, horaLocal } from '../_shared/nuvem.ts';
+import { rotina, rpc, gerado, portal, env, diaLocal, horaLocal, cacheNuvem } from '../_shared/nuvem.ts';
 import { processar, buscarTicket, buscarTruckpag } from '../_shared/cartoes.js';
 import { preparar } from '../_shared/rateio-bomba.js';
 
@@ -16,14 +16,10 @@ async function resumoHash(o: unknown) {
 
 rotina('cartoes-api', async ({ modo }) => {
   const ligado = modo === 'ligado';
-  const cache: Record<string, unknown> = (await rpc('gestao_nuvem_cache_ler', { p_prefixo: P }, 60000)) || {};
+  // estado no portal (01/12/2026): lido inteiro do banco a cada 5 min, era ~1,3 GB/dia de tráfego de saída do Supabase
+  const { ler, gravar } = await cacheNuvem(P);
   // deno-lint-ignore no-explicit-any
   const enviados: any[] = [], publicados: any[] = [], logs: string[] = [];
-  const ler = async (nome: string, padrao: unknown) => (nome in cache ? cache[nome] : padrao);
-  const gravar = async (nome: string, valor: unknown) => {
-    cache[nome] = valor;
-    await rpc('gestao_nuvem_cache_gravar', { p_nome: P + nome, p_valor: valor }, 60000);
-  };
   // deno-lint-ignore no-explicit-any
   const anotar = (rota: string, corpo: any, j: any) => (rota.endsWith('/lote')
     ? { rota, dia: corpo.dia, linhas: corpo.linhas.length, ids: corpo.ids, id: j?.id ?? null }

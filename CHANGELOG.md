@@ -4,6 +4,16 @@ Toda alteração pedida e feita no portal Gestão de Combustível, da mais nova 
 Cada alteração nova entra no topo, com a data, o que foi pedido e o que mudou. O detalhe técnico de cada item continua
 no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
+## 01/12/2026
+
+- **Consumo do banco (Supabase) reduzido** (usuário: "dê uma olhada nas entradas e saídas no banco de dados para ver se tem algum dado
+  no site que é inserido ou extraído de forma errada que faça com que o consumo seja alto" e "Pode fazer a mudança"): o bloqueio do
+  Supabase (cota de 5 GB/mês de tráfego de saída) veio das rotinas da nuvem baixando arquivos inteiros a cada rodada — a das APIs dos
+  cartões, a cada 5 min, baixava ~19 MB (histórico do Consolidador, lista da Base_copia e o próprio estado), ~5,5 GB por dia. As
+  listas já tinham saído do banco em 30/11; agora o estado das rotinas (APIs dos cartões, Conferência, Conciliação, Cadastros e
+  Notificações) também fica no portal, onde o tráfego é grátis. Estimativa: de ~1,4 GB/dia para algumas dezenas de MB/dia.
+  O D1 (que derrubou o site em 30/11) está normal: a consulta pesada era a versão antiga, já corrigida.
+
 ## 30/11/2026
 
 - **Exportação com os litros sem casas decimais** (usuário: "Os abastecimentos estão saindo sem as casas decimais da litragem do

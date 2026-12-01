@@ -254,5 +254,8 @@ Decisões do usuário: começar pela equipe de gestão (depois os motoristas); e
 - [x] Textos da tela sem Base/Base_copia/planilha/vigia (27/11/2026; teste `textos-sem-planilha.test.mjs`).
 - [x] Erros no console ao trocar de tela rápido: corrigido 27/11 no roteador (área nova a cada navegação, só a montagem mais recente vale) e no endereço (`trocarEndereco`); teste `navegacao-telas.test.mjs`.
 - [x] Exportação do Editar abastecimentos com LITROS em 2 casas, VL/LITRO da Ticket em 3 e DATA REF em hora, como a Base.xlsx (30/11/2026).
+- [x] Estado das rotinas da nuvem no portal (D1 `nuvem_cache`, rota `/api/sync/nuvem-cache`), não mais no Supabase: cópia dos 797 itens conferida (01/12/2026).
+- [ ] Quando o Supabase voltar: conferir a 1ª rodada das rotinas (APIs dos cartões, Conferência, Conciliação) e o tráfego de saída no painel do Supabase. Depois, apagar de `public.nuvem_cache` tudo menos `geo:` (ficou como cópia de segurança).
+- [ ] Rodada manual (scratchpad `rodada.mjs`/`rodada.py`) enquanto o Supabase estiver bloqueado: ler/gravar o estado pelo portal (`/api/sync/nuvem-cache`), não mais pelo `nuvem_cache` do banco.
 - [ ] Usuário: conferir no Android se a notificação mostra o símbolo do grupo na barra (abrir o app uma vez para atualizar).
 
