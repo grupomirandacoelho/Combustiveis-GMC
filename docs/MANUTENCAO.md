@@ -40,6 +40,10 @@ Telas (grupo "Manutenção" do menu):
 - **Planos de preventiva** (`#/manutencao-planos`, permissão `manutencao-planos`; editar: `-editar`): planos, revisões, produtos, aviso e
   as placas de cada plano; em "Revisões" de cada placa, a situação e o km previsto de cada revisão.
 
+KM atual com a virada de 1 milhão: os ajustes do **Controle de Hodômetro** (Operacional; tabela `km_viradas`, migração 0042) entram no
+km real de cada placa (`public/gestao/lib/hodometro.js`). Marca e modelo de cada placa vêm da exportação do sistema ("Nome do Bem" =
+"placa - marca/modelo", `scripts/manutencao_modelos.py`).
+
 ## Depois: no banco (Supabase), quando o bloqueio acabar
 
 Mesmo desenho, no esquema `gestao`, com a placa trocada pelo veículo do cadastro (`gestao.veiculos.id`, que tem a placa única). Ainda NÃO

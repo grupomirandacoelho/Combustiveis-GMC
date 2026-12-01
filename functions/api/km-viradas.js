@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
   const u = await usuarioDaSessao(env.DB, request);
   if (!u) return json({ erro: 'Não conectado.' }, 401);
   if (!pode(u, 'consulta-km')) return json({ erro: 'Seu acesso não inclui a consulta de KM.' }, 403);
-  const { results } = await env.DB.prepare('SELECT placa, dia, usuario_nome, criado_em FROM km_viradas ORDER BY placa, dia').all();
+  const { results } = await env.DB.prepare('SELECT placa, dia, km, motivo, usuario_nome, criado_em FROM km_viradas ORDER BY placa, dia').all();
   return json({ viradas: results });
 }
 
@@ -31,6 +31,6 @@ export async function onRequestPost({ request, env }) {
   } else {
     await env.DB.prepare('INSERT OR IGNORE INTO km_viradas (placa, dia, usuario_nome) VALUES (?, ?, ?)').bind(placa, d.dia, u.nome).run();
   }
-  const { results } = await env.DB.prepare('SELECT placa, dia, usuario_nome, criado_em FROM km_viradas ORDER BY placa, dia').all();
+  const { results } = await env.DB.prepare('SELECT placa, dia, km, motivo, usuario_nome, criado_em FROM km_viradas ORDER BY placa, dia').all();
   return json({ ok: true, viradas: results });
 }

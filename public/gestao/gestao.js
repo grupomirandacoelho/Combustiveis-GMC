@@ -448,6 +448,11 @@ const ROTAS = {
     titulo: 'Consulta de KM',
     montar: (ctx) => import('./dashboards/consulta-km.js').then((m) => m.montar(ctx)),
   },
+  // virada de 1 milhão e ajuste do KM de cada placa (01/12/2026)
+  'controle-hodometro': {
+    titulo: 'Controle de Hodômetro',
+    montar: (ctx) => import('./paginas/controle-hodometro.js').then((m) => m.montar(ctx)),
+  },
   'mapa-calor': {
     titulo: 'Mapa de calor',
     apresentavel: true,
@@ -779,6 +784,7 @@ const DESCRICOES = {
   'fiscal-conciliacao': 'Notas fiscais de serviço dos cartões com as notas dos postos de cada fatura, das APIs; baixar em CSV ou XLSX.',
   'bomba-rateio': 'Rateio de cada nota de compra das bombas internas por centro de custo e placa, validado e disponível para o fiscal.',
   'consulta-km': 'Último hodômetro de cada placa e a data da leitura, com o histórico de leituras.',
+  'controle-hodometro': 'KM real de cada placa: virar o hodômetro depois de 1 milhão e ajustar o KM (vale na Consulta de KM e nas preventivas).',
   'mapa-calor': 'Onde a frota abastece: litros e preço médio de cada posto no mapa.',
   'roteirizador': 'Traça a rota de uma viagem avulsa e sugere onde abastecer pelo menor custo, com os preços dos abastecimentos.',
   'postos-motoristas': 'Postos autorizados e bloqueados por unidade: adicionar, editar, bloquear e autorizar.',

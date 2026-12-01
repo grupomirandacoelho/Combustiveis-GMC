@@ -9,6 +9,7 @@
 //   'remover-veiculo' {placa}                    (apaga as revisões guardadas da placa)
 //   'revisao'         {revisao: {placa, item_id, ciclo, km_previsto, estado, km_realizado, data_realizada, observacao}}
 //   'excluir-revisao' {placa, item_id, ciclo}    (volta ao que o plano diz)
+// GET também devolve ajustes (km_viradas: virada de 1 milhão e ajustes do Controle de Hodômetro) para o km real de cada placa.
 // Planos, placas e km previsto: "manutencao-planos-editar". Situação, km/data da realização e observação: "manutencao-preventivas-editar"
 // (a equipe de manutenção; decisão do usuário "A equipe de manutenção") ou quem configura.
 import { usuarioDaSessao, json } from '../../../lib/auth.js';
@@ -25,12 +26,13 @@ export async function onRequestGet({ request, env }) {
   const u = await usuarioDaSessao(env.DB, request);
   if (!u) return json({ erro: 'Não conectado.' }, 401);
   if (!pode(u, 'manutencao-preventivas', 'manutencao-planos')) return json({ erro: 'Seu acesso não inclui a manutenção.' }, 403);
-  const [planos, itens, veiculos, revisoes] = await env.DB.batch([
+  const [planos, itens, veiculos, revisoes, ajustes] = await env.DB.batch([
     env.DB.prepare('SELECT id, nome, marca, modelos, aviso_km, ativo, atualizado_em, atualizado_por FROM manut_planos ORDER BY nome'),
     env.DB.prepare('SELECT id, plano_id, seq, km, so_primeira, descricao, produtos FROM manut_plano_itens ORDER BY plano_id, km'),
     env.DB.prepare('SELECT placa, plano_id, marca, modelo, unidade, km_inicio, ativo, observacao, atualizado_em, atualizado_por FROM manut_veiculos ORDER BY placa'),
     env.DB.prepare(`SELECT id, placa, item_id, ciclo, km_previsto, estado, km_realizado, data_realizada, enviada_em, observacao, atualizado_em, atualizado_por
       FROM manut_revisoes ORDER BY placa, km_previsto`),
+    env.DB.prepare('SELECT placa, dia, km FROM km_viradas'),
   ]);
   const porPlano = new Map();
   for (const it of itens.results) {
@@ -43,6 +45,7 @@ export async function onRequestGet({ request, env }) {
     planos: planos.results.map((p) => ({ ...p, ativo: !!p.ativo, itens: porPlano.get(p.id) || [] })),
     veiculos: veiculos.results.map((v) => ({ ...v, ativo: !!v.ativo })),
     revisoes: revisoes.results,
+    ajustes: ajustes.results,
     pode: { registrar: pode(u, 'manutencao-preventivas-editar', 'manutencao-planos-editar'), configurar: pode(u, 'manutencao-planos-editar') },
   });
 }

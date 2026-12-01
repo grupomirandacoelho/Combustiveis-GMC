@@ -5,6 +5,8 @@
 //  - Próxima: falta menos que o aviso do plano (padrão 5.000 km; 8.160 e MB 1634: 1.500 km);
 //  - Enviada à oficina (a laranja da planilha), Em dia, Sem KM (placa sem abastecimento com hodômetro).
 // A equipe registra (permissão manutencao-preventivas-editar): enviada à oficina, realizada (km e data), perdida, observação.
+// Ajustes de 01/12/2026 (usuário): busca de placa; lápis "Editar situação" no fim da linha; coluna Modelo com a marca/modelo da própria
+// placa (do cadastro do sistema, placas.xlsx) em vez do plano (que junta vários modelos); km real com a virada do hodômetro.
 import { carregarDados, fmt, esc, fmtDia } from '../lib/dados.js';
 import { criarFiltros } from '../lib/filtros.js';
 import { tabelaOrdenavel } from '../lib/tabela.js';
@@ -30,7 +32,7 @@ export async function montar(ctx) {
     if (e.message !== 'sessão') pagina.innerHTML = '<div class="vazio">' + esc(e.message) + ' Recarregue a página para tentar de novo.</div>';
     return {};
   }
-  const kms = kmAtualPorPlaca(dados ? dados.linhas : []);
+  const kms = kmAtualPorPlaca(dados ? dados.linhas : [], info.ajustes);   // km real (com a virada de 1 milhão)
   let linhas = [];
   function montarLinhas() {
     const planos = new Map(info.planos.map((p) => [p.id, p]));
@@ -39,7 +41,7 @@ export async function montar(ctx) {
     linhas = info.veiculos.filter((v) => v.ativo).map((v) => {
       const plano = planos.get(v.plano_id) || null, k = kms.get(v.placa) || null;
       const res = resumoDaPlaca(plano, v, porPlaca.get(v.placa) || [], k ? k.km : null);
-      return { v, plano, km: k ? k.km : null, diaKm: k ? k.dia : null, ...res };
+      return { v, plano, km: k ? k.km : null, painel: k ? k.hodometro : null, diaKm: k ? k.dia : null, ...res };
     });
   }
   montarLinhas();
@@ -51,6 +53,9 @@ export async function montar(ctx) {
     <div class="bomba-registros mn-kpis" id="mp-kpis"></div>
     <section class="painel painel-tabela">
       <div class="painel-cab"><h2>Placas no controle de preventivas</h2><span class="conta" id="mp-conta"></span></div>
+      <div class="tabela-ferramentas mn-ferramentas">
+        <label class="campo-form"><span>Pesquisar placa</span><input id="mp-busca" type="search" autocomplete="off" maxlength="8" placeholder="Ex.: HFD9565"></label>
+      </div>
       <p class="nota">Clique numa placa para ver todas as revisões dela. O KM atual é o último hodômetro dos abastecimentos${Number.isFinite(ultimaLeitura) ? ' (leituras até ' + esc(fmtDia(ultimaLeitura)) + ')' : ''}.</p>
       <div class="tabela-rolagem"><table class="dados mn-tabela" id="mp-tabela"></table></div>
     </section>`;
@@ -72,8 +77,12 @@ export async function montar(ctx) {
   const tabela = tabelaOrdenavel(el('mp-tabela'), {
     colunas: [
       { id: 'placa', rot: 'Placa', v: (l) => l.v.placa, html: (l) => '<strong data-placa="' + esc(l.v.placa) + '">' + esc(l.v.placa) + '</strong><small class="cidade-linha">' + esc(l.v.unidade || '—') + '</small>' },
-      { id: 'plano', rot: 'Plano', v: (l) => (l.plano ? l.plano.nome : ''), html: (l) => esc(l.plano ? l.plano.nome : '—') + (l.v.modelo ? '<small class="cidade-linha">' + esc(l.v.modelo) + '</small>' : '') },
-      { id: 'km', rot: 'KM atual', n: true, v: (l) => l.km, html: (l) => (l.km === null ? '<span class="sem-dado">—</span>' : fmt.int(l.km) + (l.diaKm !== null ? '<small class="cidade-linha">' + esc(fmtDia(l.diaKm)) + '</small>' : '')) },
+      // modelo da própria placa (o plano junta vários modelos e fica embaixo)
+      { id: 'modelo', rot: 'Modelo', v: (l) => [l.v.marca, l.v.modelo].filter(Boolean).join(' '),
+        html: (l) => esc([l.v.marca, l.v.modelo].filter(Boolean).join(' ') || '—') + '<small class="cidade-linha">plano ' + esc(l.plano ? l.plano.nome : '—') + '</small>' },
+      // km real (com a virada de 1 milhão do Controle de Hodômetro); o do painel embaixo quando é diferente
+      { id: 'km', rot: 'KM atual', n: true, v: (l) => l.km, html: (l) => (l.km === null ? '<span class="sem-dado">—</span>' : fmt.int(l.km) +
+        (l.diaKm !== null ? '<small class="cidade-linha">' + esc(fmtDia(l.diaKm)) + (l.painel !== l.km ? ' · painel ' + fmt.int(l.painel) : '') + '</small>' : '')) },
       { id: 'proxima', rot: 'Próxima revisão', n: true, v: (l) => (l.proxima ? l.proxima.km_previsto : null),
         html: (l) => (l.proxima ? esc(rotuloItem(l.proxima.item, l.proxima.km_previsto)) + (l.vencidas > 1 ? '<small class="cidade-linha mn-passou">' + l.vencidas + ' revisões passaram do KM</small>' : '') : '—') },
       { id: 'faltam', rot: 'Faltam', n: true, v: (l) => l.faltam, html: faltamTxt },
@@ -83,8 +92,8 @@ export async function montar(ctx) {
         html: (l) => (l.ultimaFeita ? esc(l.ultimaFeita.item ? l.ultimaFeita.item.seq : '') + '<small class="cidade-linha">' + esc(kmTxt(l.ultimaFeita.km_realizado)) + '</small>' : '<span class="sem-dado">—</span>') },
       { id: 'obs', rot: 'Observação', v: (l) => (l.proxima && l.proxima.observacao) || l.v.observacao || '',
         html: (l) => { const o = (l.proxima && l.proxima.observacao) || l.v.observacao; return o ? '<span class="mn-obs" title="' + esc(o) + '">' + esc(o) + '</span>' : '<span class="sem-dado">—</span>'; } },
-      ...(registrar ? [{ id: 'acao', rot: 'Ações', v: null, html: (l) => (l.proxima ? '<button type="button" class="btn mn-btn-reg" data-registrar="' + esc(l.v.placa) + '">' +
-        (l.situacao === 'enviada' ? 'Registrar realizada' : 'Enviar à oficina') + '</button>' : '') }] : []),
+      ...(registrar ? [{ id: 'acao', rot: 'Editar', v: null, html: (l) => (l.proxima ? '<button type="button" class="btn-lixeira btn-editar" data-registrar="' + esc(l.v.placa) +
+        '" aria-label="Editar a situação da revisão de ' + esc(l.v.placa) + '" title="Editar a situação"><svg aria-hidden="true"><use href="#i-lapis"/></svg></button>' : '') }] : []),
     ],
     padrao: { campo: 'sit', dir: 1 },
     vazio: 'Nenhuma placa com esses filtros.',
@@ -103,7 +112,8 @@ export async function montar(ctx) {
   function desenhar() {
     filtros.atualizarUI();
     desenharKpis(linhas.filter((l) => filtros.passa(l, 'situacao')));
-    const ls = linhas.filter((l) => filtros.passa(l));
+    const busca = el('mp-busca').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const ls = linhas.filter((l) => filtros.passa(l) && (!busca || l.v.placa.includes(busca)));
     el('mp-conta').textContent = fmt.int(ls.length) + (ls.length === 1 ? ' placa' : ' placas');
     tabela.atualizar(ls);
   }
@@ -118,6 +128,7 @@ export async function montar(ctx) {
     return { veiculo: vv, plano: info.planos.find((p) => p.id === vv.plano_id) || null, guardadas: info.revisoes.filter((r) => r.placa === placa),
       kmAtual: l.km ?? null, diaKm: l.diaKm ?? null };
   };
+  el('mp-busca').addEventListener('input', () => desenhar());
   el('mp-kpis').addEventListener('click', (e) => {
     const b = e.target.closest('[data-sit]');
     if (b) filtros.alternar('situacao', SITUACOES[b.dataset.sit].rot);

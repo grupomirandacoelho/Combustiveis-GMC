@@ -66,8 +66,11 @@ test('km atual = leitura mais recente de cada placa (não a maior)', () => {
     { placa: 'ABC1D23', dia: 99, seg: 0, hodometro: 0 },
     { placa: 'XYZ9A99', dia: 50, seg: 0, hodometro: null },
   ]);
-  assert.deepEqual(m.get('ABC1D23'), { km: 49000, dia: 101, t: 101 * 86400 });
+  assert.deepEqual(m.get('ABC1D23'), { km: 49000, hodometro: 49000, dia: 101, t: 101 * 86400 });
   assert.equal(m.has('XYZ9A99'), false);
+  // com a virada de 1 milhão marcada no Controle de Hodômetro (01/12/2026): km real
+  const v = kmAtualPorPlaca([{ placa: 'HFD9565', dia: 200, seg: 0, hodometro: 158596 }], [{ placa: 'HFD9565', dia: 100, km: 1000000 }]);
+  assert.deepEqual([v.get('HFD9565').km, v.get('HFD9565').hodometro], [1158596, 158596]);
 });
 
 // ---------- rota ----------

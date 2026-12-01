@@ -26,7 +26,7 @@ export async function montar(ctx) {
     if (e.message !== 'sessão') pagina.innerHTML = '<div class="vazio">' + esc(e.message) + ' Recarregue a página para tentar de novo.</div>';
     return {};
   }
-  const kms = kmAtualPorPlaca(dados ? dados.linhas : []);
+  const kms = kmAtualPorPlaca(dados ? dados.linhas : [], info.ajustes);   // km real (com a virada de 1 milhão)
   const editar = info.pode.configurar;
   const filtro = { plano: '', busca: '' };
 

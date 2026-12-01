@@ -6,6 +6,8 @@
 // como o SEQ 000 do amaciamento). Revisão guardada de uma placa = {item_id, ciclo, km_previsto, estado, ...}; cada placa pode ter o
 // seu km previsto (ex.: motor refeito). As revisões depois da última guardada são calculadas aqui, mantendo o deslocamento da placa.
 
+import { kmReal, ajustesPorPlaca, normPlaca } from './hodometro.js';
+
 export const ESTADOS = ['prevista', 'enviada', 'realizada', 'perdida'];
 export const SITUACOES = {
   vencida: { rot: 'Passou do KM', cls: 'mn-vencida', ordem: 0 },
@@ -100,14 +102,17 @@ export function rotuloItem(item, km) {
   return (item ? item.seq + ' · ' : '') + mil(km);
 }
 
-// último hodômetro de cada placa a partir das linhas dos abastecimentos ({placa, dia, seg, hodometro}): a leitura mais recente
-export function kmAtualPorPlaca(linhas) {
+// último hodômetro de cada placa a partir das linhas dos abastecimentos ({placa, dia, seg, hodometro}): a leitura mais recente.
+// km = km real (hodômetro + ajustes do Controle de Hodômetro, ex.: virada de 1 milhão; lib/hodometro.js); hodometro = o do painel
+export function kmAtualPorPlaca(linhas, ajustes) {
   const m = new Map();
   for (const l of linhas || []) {
     if (!(l.hodometro > 0)) continue;
-    const p = String(l.placa || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const p = normPlaca(l.placa);
     const t = l.dia * 86400 + (l.seg || 0), a = m.get(p);
-    if (!a || t > a.t || (t === a.t && l.hodometro > a.km)) m.set(p, { km: l.hodometro, dia: l.dia, t });
+    if (!a || t > a.t || (t === a.t && l.hodometro > a.hodometro)) m.set(p, { km: l.hodometro, hodometro: l.hodometro, dia: l.dia, t });
   }
+  const aj = ajustesPorPlaca(ajustes);
+  for (const [p, v] of m) if (aj.has(p)) v.km = kmReal(v.hodometro, v.dia, aj.get(p));
   return m;
 }

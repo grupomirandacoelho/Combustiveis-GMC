@@ -9,11 +9,9 @@
 import { carregarDados, fmt, esc, fmtDia, diaIso, placaDesabilitada } from '../lib/dados.js';
 import { htmlApoio, botoesMaisMenos } from '../lib/filtros.js';
 import { ligarBaixar } from '../lib/baixar.js';
+import { kmReal, pareceVirada, ehVirada, textoAjuste } from '../lib/hodometro.js';
 
 const POR_PAGINA = 50;
-const MILHAO = 1000000;
-// queda que parece virada: a leitura anterior passava de 900 mil e a nova é menor que 200 mil
-const pareceVirada = (antes, depois) => antes >= 900000 && depois < 200000;
 const hora = (seg) => (seg === null || seg === undefined ? '' : String(Math.floor(seg / 3600)).padStart(2, '0') + ':' + String(Math.floor(seg / 60) % 60).padStart(2, '0'));
 const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 
@@ -76,8 +74,8 @@ export async function montar(ctx) {
     placas = [...por.entries()].map(([placa, ls]) => {
       ls.sort((a, b) => a.dia - b.dia || (a.seg || 0) - (b.seg || 0));
       const vs = viradasDe.get(placa) || [];
-      // km "corrido": +1 milhão por virada marcada até a leitura (no próprio dia da virada, só as leituras já baixas)
-      const corrido = (l) => l.hodometro + MILHAO * vs.filter((v) => l.dia > v.dia || (l.dia === v.dia && l.hodometro < 500000)).length;
+      // km "corrido": + os ajustes do Controle de Hodômetro até a leitura (virada = +1 milhão; no próprio dia, só as leituras já baixas)
+      const corrido = (l) => kmReal(l.hodometro, l.dia, vs);
       ls.forEach((l) => { l.kmCorrido = corrido(l); });
       const ult = ls[ls.length - 1];
       const maiorL = ls.reduce((m, l) => (l.kmCorrido > m.kmCorrido ? l : m), ls[0]);
@@ -180,7 +178,7 @@ export async function montar(ctx) {
           '<td class="n km-km"><strong class="num">' + fmt.int(p.km) + '</strong>' +
             (p.alerta ? '<small class="cidade-linha aviso-linha">menor que a leitura de ' + fmt.int(p.maior) + ' km: conferir' +
               (p.candidata ? ' (o hodômetro pode ter virado 1 milhão; clique na placa)' : '') + '</small>'
-              : p.viradas.length ? '<small class="cidade-linha">hodômetro virou 1 milhão em ' + esc(fmtDia(p.viradas[p.viradas.length - 1].dia)) + '</small>' : '') + '</td>' +
+              : p.viradas.length ? '<small class="cidade-linha">hodômetro ' + esc(textoAjuste(p.viradas[p.viradas.length - 1])) + ' em ' + esc(fmtDia(p.viradas[p.viradas.length - 1].dia)) + '</small>' : '') + '</td>' +
           '<td class="n">' + esc(fmtDia(p.dia)) + ' ' + esc(hora(p.seg)) + '<small class="cidade-linha' + (dias > 30 ? ' antigo' : '') + '">' +
             (dias <= 0 ? 'hoje' : dias === 1 ? 'há 1 dia' : 'há ' + dias + ' dias') + '</small></td>' +
           '<td class="n">' + (p.rodado30 === null ? '<span class="sem-dado">—</span>' : fmt.int(p.rodado30) + ' km') + '</td>' +
@@ -197,8 +195,9 @@ export async function montar(ctx) {
     el('km-historico-titulo').textContent = 'Leituras de ' + p.placa + (p.modelo ? ' · ' + p.modelo : '');
     // virada do hodômetro: sugerir a marcação (queda de mais de 900 mil para menos de 200 mil) ou mostrar a já marcada
     const caixa = el('km-virada');
-    const partes = p.viradas.map((v) => '<span>Hodômetro virou 1 milhão em <strong>' + esc(fmtDia(v.dia)) + '</strong> (marcado por ' + esc(v.usuario_nome) +
-      '): a partir dessa data as leituras contam +1.000.000 km nas comparações.</span>' +
+    // ajustes de outro valor (Controle de Hodômetro, 01/12/2026) aparecem com o valor
+    const partes = p.viradas.map((v) => '<span>' + (ehVirada(v) ? 'Hodômetro virou 1 milhão' : 'KM ajustado em ' + esc(textoAjuste(v))) + ' em <strong>' + esc(fmtDia(v.dia)) +
+      '</strong> (marcado por ' + esc(v.usuario_nome) + '): a partir dessa data as leituras contam ' + (ehVirada(v) ? '+1.000.000 km' : esc(textoAjuste(v))) + ' nas comparações.</span>' +
       '<button type="button" class="btn" data-desfazer-virada="' + v.dia + '">Desfazer</button>');
     if (p.candidata) {
       const c = p.candidata;

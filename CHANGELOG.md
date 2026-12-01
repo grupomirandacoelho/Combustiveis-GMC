@@ -6,6 +6,16 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 01/12/2026
 
+- **Ajustes nas preventivas e Controle de Hodômetro** (usuário: "Adicione um campo para pesquisar placas em "Acompanhamento de
+  preventivas"", "coloque um editar no final da lista para editar a situação", "Alguns carros como o HFD9565 já viraram o hodômetro [...]
+  crie uma tela nova [...] "Controle de Hodômetro", coloca no grupo operacional" e o modelo de cada placa pela planilha do sistema):
+  - Acompanhamento de preventivas: campo "Pesquisar placa", lápis "Editar" no fim de cada linha (escolhe a revisão e a situação) e a
+    coluna Modelo com a marca e o modelo da própria placa (exportação do sistema, "placa - marca/modelo"); o plano fica embaixo.
+  - Tela nova **Operacional > Controle de Hodômetro**: hodômetro do painel, ajustes e KM real de cada placa; "Virar o hodômetro"
+    (+1.000.000 a partir de uma data, sugerindo o dia em que o hodômetro caiu) e "Ajustar o KM" (informa o KM real e o portal guarda a
+    diferença). Avisa as placas que parecem ter virado e as que têm preventiva acima de 1 milhão (16 hoje). O KM real vale nas
+    preventivas e na Consulta de KM.
+
 - **Manutenção preventiva no portal** (usuário: "Agora vamos sair um pouco dos abastecimentos e começar a criar algumas coisas na
   manutenção [...] Faça um grupo chamado "Manutenção" e coloque essas telas nesse grupo"): grupo novo "Manutenção" no menu com duas telas.
   **Acompanhamento de preventivas** (para a equipe de manutenção): uma linha por placa com a próxima revisão, o KM atual (último hodômetro
