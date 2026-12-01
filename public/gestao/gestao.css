@@ -377,11 +377,11 @@ a.registro:hover{outline:1px solid var(--primaria);}
 .status.ruim{background:rgba(249,47,47,.16);color:var(--ruim-texto);}
 .sit, .ea-st, .selo-pendente, .etiqueta-novo, .cf-selo-alerta, .selo-tempo-real, .cs-arq-selo{display:inline-block;padding:2px 9px;border-radius:var(--r-pilula);font-size:12px;font-weight:600;line-height:1.5;white-space:nowrap;vertical-align:1px;}
 .sit-ok, .ea-st-aplicada{background:var(--pilula-ok);color:#0B1A0D;}
-.sit-alerta, .ea-st-pendente, .ea-st-aguardando, .selo-pendente, .etiqueta-novo{background:var(--pilula-alerta);color:#3A2A00;}
+.sit-alerta, .ea-st-pendente, .ea-st-aguardando, .ea-st-espera, .selo-pendente, .etiqueta-novo{background:var(--pilula-alerta);color:#3A2A00;}
 /* vermelho mais escuro nas pílulas com texto branco: contraste 5:1 (o #F92F2F dava 3,8:1) */
 .sit-ruim, .ea-st-erro, .cf-selo-alerta{background:#CC1F1F;color:#fff;}
 .sit-livre{background:transparent;color:var(--texto-2);box-shadow:inset 0 0 0 1px var(--borda-forte);}
-small.ea-st-pendente, small.ea-st-aguardando, small.ea-st-aplicada{background:none;padding:0;color:var(--texto-2);}
+small.ea-st-pendente, small.ea-st-aguardando, small.ea-st-espera, small.ea-st-aplicada{background:none;padding:0;color:var(--texto-2);}
 small.ea-st-excluir{color:var(--ruim-texto);font-weight:600;}
 .selo-pendente{margin-left:8px;}
 .selo-tempo-real{margin-left:6px;background:rgba(61,191,74,.18);color:var(--bom-texto);}

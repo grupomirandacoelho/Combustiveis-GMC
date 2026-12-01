@@ -22,8 +22,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const adm = await env.DB.prepare("SELECT id FROM usuarios WHERE papel = 'admin' AND ativo = 1 AND excluido = 0 ORDER BY id LIMIT 1").first();
   if (!adm) return json({ erro: 'Nenhum administrador ativo para registrar o lote.' }, 500);
   const lote = await env.DB.prepare(
-    'INSERT INTO consolidador_lotes (usuario_id, usuario_nome, resumo, linhas, chaves) VALUES (?, ?, ?, ?, ?) RETURNING id')
+    // espera = 1 (01/12/2026): o D-1 das APIs só vai para o banco no "Publicar nos dashboards", depois de conferido no Editar abastecimentos
+    'INSERT INTO consolidador_lotes (usuario_id, usuario_nome, resumo, linhas, chaves, espera) VALUES (?, ?, ?, ?, ?, 1) RETURNING id')
     .bind(adm.id, 'Integração Ticket/TruckPag (API)', JSON.stringify(resumo), JSON.stringify(linhas), JSON.stringify(chaves)).first();
-  aplicarDepois({ env, waitUntil });   // aplica também direto no banco (15.2 passo 3)
+  aplicarDepois({ env, waitUntil });   // aplica também direto no banco (15.2 passo 3): o lote espera a publicação; o resto da fila segue
   return json({ ok: true, id: lote.id }, 201);
 }

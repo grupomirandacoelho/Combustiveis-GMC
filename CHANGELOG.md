@@ -6,6 +6,15 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 01/12/2026
 
+- **Abastecimentos só entram no banco ao publicar** (usuário: "O ideal seria eu alterar os abastecimentos e depois eles entram no banco
+  de dados, quando eu clico em publicar, se tiver como fazer isso ate depois que o supabase voltar era melhor, bom que podemos alterar
+  várias vezes sem alterar dentro do banco"; decisões "Tudo espera" e "Dá erro e você me chama"): os lotes do Consolidador, o D-1 das
+  APIs dos cartões, o "Incluir" da Conferência e as correções do Editar abastecimentos ficam guardados no portal, aguardando publicação.
+  Os abastecimentos novos já aparecem no Editar abastecimentos ("Novo · aguardando publicação") e podem ser corrigidos ou excluídos
+  quantas vezes for preciso, sem mexer no banco. O botão "Publicar nos dashboards" mostra o que está esperando, grava tudo no banco e
+  publica. Com o banco fora do ar, ele avisa e nada se perde. Continuam indo na hora: bomba interna, recálculo do km, estornos e preço
+  das NFs. A Exportação também leva os abastecimentos que esperam.
+
 - **Abastecimentos de 30/11 no portal com o Supabase ainda bloqueado** (usuário: "traz o D-1 de 30/11 para o site"): a rotina dos
   cartões foi rodada daqui, já com o estado guardado no portal. Entraram 52 abastecimentos (22 Ticket e 30 TruckPag, lotes 127 e
   128), os dashboards foram publicados até 30/11 e o portal recebeu as listas novas (63.798 abastecimentos). A API da Ticket estava

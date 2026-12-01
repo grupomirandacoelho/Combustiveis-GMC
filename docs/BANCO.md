@@ -237,6 +237,11 @@ D1 `push_inscricoes` (fora do espelho, como as sessões). Segredos VAPID_PUBLICA
 json dos 13 meses). `gestao_painel_motorista(p_nome)` devolve as linhas e os veículos do cadastro; `gestao_chaves_tempo_real(p_desde)`
 devolve as chaves placa|minuto|litros×100 para o vigia montar o tempo real sem repetir o banco. Execução só para `service_role`.
 
+Fila do portal para o banco (D1 `consolidador_lotes` e `alteracoes_base_copia`, `lib/aplicar-banco.js`): desde 01/12/2026 (migração
+0040) o que tem `espera = 1` (Consolidador, D-1 das APIs, Conferência, Editar abastecimentos) só é gravado no banco depois do clique em
+"Publicar nos dashboards" (`publicacao_pedido`, até os ids do clique); com tudo gravado o portal chama `gestao_painel_publicar`.
+`espera = 0` (bomba interna, recálculo do km, estornos, preço das NFs) continua indo na hora.
+
 `public.nuvem_cache` (nome com prefixo da rotina, valor jsonb, em): desde 01/12/2026 só `geo:` (o pg_cron grava `geo:candidatos`);
 o estado das outras rotinas fica no D1 do portal (tabela `nuvem_cache`, migração 0039, rota `/api/sync/nuvem-cache`, lido por
 `lib/nuvem/cache-portal.js`), porque lido inteiro a cada rodada era o maior tráfego de saída do Supabase (~1,3 GB/dia).

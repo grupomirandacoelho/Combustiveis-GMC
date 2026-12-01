@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
   if (!pode(u, 'consolidador')) return json({ erro: 'Seu acesso não inclui o consolidador.' }, 403);
   const [postos, lotes] = await Promise.all([
     env.DB.prepare('SELECT chave, nome, decisao, canonico, endereco, cidade, uf, usuario_nome, criado_em FROM consolidador_postos ORDER BY nome').all(),
-    env.DB.prepare(`SELECT id, criado_em, usuario_nome, resumo, chaves, estado, mensagem, aplicada_em, linha_inicial, linha_final
+    env.DB.prepare(`SELECT id, criado_em, usuario_nome, resumo, chaves, estado, mensagem, aplicada_em, linha_inicial, linha_final, espera
                       FROM consolidador_lotes WHERE criado_em >= strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-60 days') ORDER BY id DESC LIMIT 40`).all(),
   ]);
   return json({

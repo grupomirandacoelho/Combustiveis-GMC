@@ -3,7 +3,8 @@ import { pode } from '../../../lib/permissoes.js';
 import { aplicarDepois } from '../../../lib/aplicar-banco.js';
 
 // POST /api/consolidador/lotes   {resumo, linhas: [[fonte, ...48 colunas da Base]], chaves: [[placa§hodômetro§combustível, data serial]]}
-// O lote fica pendente até o vigia acrescentar as linhas na aba Transações da CONTROLES\Base_copia.xlsx.
+// O lote fica esperando a publicação (espera = 1, 01/12/2026): aparece no Editar abastecimentos, pode ser editado lá e só vai para o
+// banco quando alguém clica em "Publicar nos dashboards".
 const FONTES = new Set(['TICKET', 'TRUCKPAG', 'VELOE', 'VIBRA']);
 const LIMITE = 1_800_000;   // bytes do lote (uma linha do D1 vai até ~2 MB)
 
@@ -28,7 +29,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const linhasJson = JSON.stringify(linhas);
   if (linhasJson.length > LIMITE) return json({ erro: 'Lote grande demais: processe os arquivos em partes menores (por período).' }, 413);
   const r = await env.DB.prepare(
-    `INSERT INTO consolidador_lotes (usuario_id, usuario_nome, resumo, linhas, chaves) VALUES (?, ?, ?, ?, ?) RETURNING id, criado_em, estado`)
+    `INSERT INTO consolidador_lotes (usuario_id, usuario_nome, resumo, linhas, chaves, espera) VALUES (?, ?, ?, ?, ?, 1) RETURNING id, criado_em, estado, espera`)
     .bind(u.id, u.nome, JSON.stringify(resumo), linhasJson, JSON.stringify(chaves)).first();
   aplicarDepois({ env, waitUntil });   // aplica também direto no banco (15.2 passo 3)
   return json({ ok: true, lote: { ...r, usuario_nome: u.nome, resumo, chaves, mensagem: null, linha_inicial: null, linha_final: null } }, 201);

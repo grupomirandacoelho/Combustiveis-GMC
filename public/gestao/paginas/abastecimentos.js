@@ -14,6 +14,10 @@
 //  - valor total digitado (o do cartão): o vl/litro vira valor ÷ litros (até 4 casas);
 //  - "Salvar alterações" grava no banco e o computador da sincronização escreve na Base_copia (cópia de segurança antes).
 //    Até a lista ser publicada de novo, a página mostra as correções por cima dos valores da planilha.
+//  - Publicar (01/12/2026, usuário: "O ideal seria eu alterar os abastecimentos e depois eles entram no banco de dados, quando eu clico
+//    em publicar"): correções e lotes novos (Consolidador, D-1 das APIs, Conferência) esperam no portal até o clique em "Publicar nos
+//    dashboards". Os abastecimentos dos lotes que esperam entram na lista (linha negativa: -(lote × 100000 + posição)) e podem ser
+//    corrigidos ou excluídos quantas vezes for preciso: a correção muda o próprio lote (functions/api/base-copia/index.js).
 import { fmt, esc, fmtDia, carregarDesabilitadas, placaDesabilitada } from '../lib/dados.js';
 import { criarFiltros, trocarEndereco } from '../lib/filtros.js';
 import { seloCartao as selo, nomeCartao } from '../lib/cartoes.js';
@@ -28,7 +32,11 @@ const CAMPO = { E: 'serial', F: 'placa', L: 'mot', O: 'litros', P: 'vl', Q: 'hod
 const ROTULO = { E: 'Data e hora', F: 'Placa', L: 'Motorista', O: 'Litros', P: 'V/litro', Q: 'Hodômetro', R: 'KM rodados', S: 'KM/litro', T: 'Valor total', AB: 'Inf. adicional 1', AD: 'Inf. adicional 3' };
 const PLACA_OK = /^[A-Z]{3}\d[A-Z0-9]\d{2}$/;   // ABC1234 ou ABC1D23
 const limparPlaca = (s) => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-const NOME_ESTADO = { pendente: 'Aguardando gravação', aguardando: 'Aguardando gravação', aplicada: 'Gravado', erro: 'Não gravado' };
+const NOME_ESTADO = { pendente: 'Aguardando gravação', aguardando: 'Aguardando gravação', aplicada: 'Gravado', erro: 'Não gravado', espera: 'Aguardando publicação' };
+const estadoDe = (a) => (a.espera && (a.estado === 'pendente' || a.estado === 'aguardando') ? 'espera' : a.estado);   // espera = 1: só vai ao banco no Publicar
+const LINHA_LOTE = 100000;   // linha da tela de um abastecimento de lote que espera a publicação: -(lote × LINHA_LOTE + posição)
+// data do Excel -> "AAAA-MM-DD HH:MM:SS" (formato do banco, para a exportação)
+const isoDeSerial = (s) => new Date(Math.round((s - 25569) * 86400) * 1000).toISOString().slice(0, 19).replace('T', ' ');
 const VAZIO = '(vazio)';
 const r6 = (v) => Math.round(v * 1e6) / 1e6;   // como a Base: sem arredondar para 2 casas (só tira o ruído do ponto flutuante)
 const fVl = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
@@ -104,6 +112,7 @@ export async function montar(ctx) {
   }
   const editar = info.podeEditar;
   let alteracoes = info.alteracoes;          // do banco (pendentes e dos últimos 7 dias)
+  let lotesEsperando = info.lotes || [];     // lotes que só vão ao banco no "Publicar nos dashboards" (com as linhas)
   const rascunho = new Map();                // linha -> {coluna: valor} ainda não salvo
   const excluir = new Set();                 // linhas marcadas para excluir, ainda não salvas
   let servidor = new Map();                  // linha -> {coluna: valor} já salvo e ainda não na lista
@@ -135,6 +144,7 @@ export async function montar(ctx) {
         combKey: chaveCadeia(normFuel(fuel)[0] || ''), cadeia: '', ant: null, prox: null, ant0: null,
       };
     });
+    linhas.push(...linhasDosLotes());
     porLinha = new Map(linhas.map((l) => [l.linha, l]));
     // opções das informações adicionais: os nomes já usados em qualquer uma das duas colunas (unidades)
     opcoesInf = [...new Set([...D.inf1, ...D.inf3].map((s) => String(s ?? '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -152,6 +162,28 @@ export async function montar(ctx) {
     montarServidor();
     refazerCadeias();
     calcularSuspeitos();
+  }
+
+  // abastecimentos dos lotes que esperam a publicação ([fonte, A..AV]; excluído = null), no mesmo formato das linhas da lista
+  function linhasDosLotes() {
+    const out = [];
+    for (const lt of lotesEsperando) {
+      lt.linhas.forEach((r, pos) => {
+        if (!Array.isArray(r) || typeof r[5] !== 'number') return;
+        const serial = r[5], seg = Math.round((serial % 1) * 86400), fuel = r[14] == null ? '' : String(r[14]);
+        const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+        const txt = (v) => (v === null || v === undefined || v === '' ? null : String(v));
+        out.push({
+          i: -1, linha: -(lt.id * LINHA_LOTE + pos), lote: lt.id, loteOrigem: lt.origem, bruta: r,
+          serial, dia: Math.floor(serial) - 25569 + (seg >= 86400 ? 1 : 0), seg: seg % 86400,
+          placa: txt(r[6]) || '', mot: txt(r[12]) || '', fuel, posto: txt(r[22]) || '', forma: txt(r[2]) || '',
+          cartao: cartaoDe(r[2], Math.floor(serial) - 25569),
+          inf1: txt(r[28]), inf3: txt(r[30]), litros: num(r[15]), vl: num(r[16]), hodo: num(r[17]), km: num(r[18]), kml: num(r[19]), valor: num(r[20]),
+          combKey: chaveCadeia(normFuel(fuel)[0] || ''), cadeia: '', ant: null, prox: null, ant0: null,
+        });
+      });
+    }
+    return out;
   }
 
   // sequência placa + combustível em ordem de data: anterior e próximo de cada abastecimento. Usa a placa efetiva
@@ -184,7 +216,7 @@ export async function montar(ctx) {
   }
   const estadoDaLinha = (linha) => {
     const a = alteracoes.filter((x) => x.linha === linha).sort((x, y) => y.id - x.id)[0];
-    return a && (servidor.has(linha) || servidorExcl.has(linha)) ? a.estado : null;
+    return a && (servidor.has(linha) || servidorExcl.has(linha)) ? estadoDe(a) : null;
   };
 
   // valores efetivos: planilha + salvo (servidor) + rascunho
@@ -345,8 +377,10 @@ export async function montar(ctx) {
   const LOTE_EXPORTAR = 5000;   // linhas por chamada (/api/abastecimentos/exportar)
   el('ea-exportar').addEventListener('click', async () => {
     const b = el('ea-exportar'), txt = b.querySelector('.txt');
-    const nums = visiveis().map((l) => l.linha).sort((a, c) => a - c);
-    if (!nums.length) { ctx.aviso('Nenhum abastecimento com esses filtros para exportar.'); return; }
+    const vis = visiveis(), nums = vis.filter((l) => l.linha > 0).map((l) => l.linha).sort((a, c) => a - c);
+    // abastecimentos de lotes que esperam a publicação ainda não estão no banco: saem do próprio lote ([A..AN, campanha, linha])
+    const doLote = vis.filter((l) => l.lote).map((l) => [...l.bruta.slice(1, 5), isoDeSerial(l.serial), ...l.bruta.slice(6, 41), l.bruta[43] ?? null, null]);
+    if (!nums.length && !doLote.length) { ctx.aviso('Nenhum abastecimento com esses filtros para exportar.'); return; }
     b.disabled = true;
     try {
       const ExcelJS = await carregarExcelJS();
@@ -365,14 +399,14 @@ export async function montar(ctx) {
       if (trocadas) throw new Error('A lista da tela e o banco estão em versões diferentes (' + fmt.int(trocadas) +
         ' abastecimento(s) não batem). Nada foi exportado: recarregue a página em alguns minutos e exporte de novo.');
       txt.textContent = 'Montando a planilha…';
-      const linhasPl = banco.map(linhaPlanilha);
+      const linhasPl = [...banco, ...doLote].map(linhaPlanilha);
       const datas = linhasPl.map((l) => l[4]).filter(Boolean).sort((a, c) => a - c);
       const dia = (d) => d.toISOString().slice(0, 10).split('-').reverse().join('-');
       const nome = 'Abastecimentos ' + (datas.length ? dia(datas[0]) + (dia(datas[0]) !== dia(datas[datas.length - 1]) ? ' a ' + dia(datas[datas.length - 1]) : '') : 'exportada') + '.xlsx';
       const buf = await montarPlanilha(ExcelJS, linhasPl).xlsx.writeBuffer();
       salvar(nome, new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
       const faltam = nums.length - banco.length;
-      ctx.aviso(fmt.int(banco.length) + ' abastecimento(s) exportado(s) em "' + nome + '".' +
+      ctx.aviso(fmt.int(banco.length + doLote.length) + ' abastecimento(s) exportado(s) em "' + nome + '".' +
         (faltam > 0 ? ' ' + fmt.int(faltam) + ' não estavam no banco ainda (a lista da tela é mais nova que a cópia do banco); exporte de novo em alguns minutos.' : '') +
         (servidor.size || servidorExcl.size ? ' Correções ainda não gravadas saem como estavam antes.' : ''));
     } catch (e) {
@@ -386,7 +420,10 @@ export async function montar(ctx) {
   // (/api/abastecimentos/publicar; agendamento gestao_dados_painel_rodar).
   const dataBR = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '—');
   const quandoBR = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
-  let tPublicacao = null;
+  let tPublicacao = null, publicando = false, filaPub = { lotes: 0, linhas: 0, correcoes: 0 };
+  const plural = (n, um, varios) => fmt.int(n) + ' ' + (n === 1 ? um : varios);
+  const textoFila = (f) => [f.linhas ? plural(f.linhas, 'abastecimento novo', 'abastecimentos novos') : '', f.correcoes ? plural(f.correcoes, 'correção', 'correções') : '']
+    .filter(Boolean).join(' e ');
   async function mostrarPublicacao(avisarAoTerminar) {
     clearTimeout(tPublicacao);
     const p = el('ea-publicacao');
@@ -397,21 +434,44 @@ export async function montar(ctx) {
       if (!r.ok) throw new Error(info.erro);
     } catch { p.textContent = ''; return; }
     if (!p.isConnected) return;
-    if (info.pendente) {
-      p.innerHTML = '<span class="aviso-linha">Publicando nos dashboards os abastecimentos até ' + esc(dataBR(info.ate)) + '… leva até 2 minutos.</span>';
+    filaPub = info.fila || filaPub;
+    const espera = textoFila(filaPub);
+    const txtEspera = espera ? ' <strong>Aguardando publicação: ' + esc(espera) + '</strong> (entram no banco e nos dashboards ao clicar em Publicar).' : '';
+    if (info.pedido || info.pendente) {
+      publicando = true;
+      p.innerHTML = '<span class="aviso-linha">' + (info.pedido
+        ? 'Gravando no banco o que estava aguardando publicação' + (info.pedido.falta ? ' (faltam ' + fmt.int(info.pedido.falta) + ')' : '') + '; depois os dashboards são publicados até ontem…'
+        : 'Publicando nos dashboards os abastecimentos até ' + esc(dataBR(info.ate)) + '… leva até 2 minutos.') + '</span>';
       tPublicacao = setTimeout(() => mostrarPublicacao(true), 15000);
       return;
     }
-    p.textContent = info.ate ? 'Dashboards publicados até ' + dataBR(info.ate) + (info.publicadoEm ? ' (' + quandoBR(info.publicadoEm) + (info.publicadoPor ? ', ' + info.publicadoPor : '') + ').' : '.') +
-      ' Os abastecimentos depois disso aparecem aqui, mas só entram nos dashboards na próxima publicação.' : '';
-    if (avisarAoTerminar) ctx.aviso('Publicado: os dashboards já têm os abastecimentos até ' + dataBR(info.ate) + '. Quem estiver com um painel aberto vê o botão "Atualizar".');
+    const terminou = publicando;
+    publicando = false;
+    p.innerHTML = (info.bancoFora ? '<span class="aviso-linha">O banco de dados está fora do ar: não dá para publicar agora.</span>'
+      : info.ate ? esc('Dashboards publicados até ' + dataBR(info.ate) + (info.publicadoEm ? ' (' + quandoBR(info.publicadoEm) + (info.publicadoPor ? ', ' + info.publicadoPor : '') + ').' : '.') +
+        ' Os abastecimentos depois disso aparecem aqui, mas só entram nos dashboards na próxima publicação.') : '') + txtEspera;
+    if (avisarAoTerminar && terminou) {
+      ctx.aviso('Publicado: os dashboards já têm os abastecimentos até ' + dataBR(info.ate) + '. Quem estiver com um painel aberto vê o botão "Atualizar".');
+      recarregar();
+    }
+  }
+  // depois da publicação: o que estava esperando agora está no banco (lista nova)
+  async function recarregar() {
+    try {
+      const [nova, j] = await Promise.all([buscarLista(), buscarAlteracoes()]);
+      alteracoes = j.alteracoes; lotesEsperando = j.lotes || [];
+      usarLista(nova); encherListas();
+      if (!pagina.contains(document.activeElement) || !document.activeElement.matches('tbody [data-col]')) desenhar(); else desenharHistorico();
+    } catch (e) { /* sem conexão: fica a lista de antes */ }
   }
   mostrarPublicacao(false);
   if (editar) {
     el('ea-publicar').addEventListener('click', async () => {
       if (naoSalvos()) { ctx.aviso('Salve (ou descarte) as alterações antes de publicar, para elas entrarem nos dashboards.'); return; }
       const ontem = new Date(Date.now() - 27 * 3600e3).toISOString().slice(0, 10);   // ontem no horário da Bahia (UTC-3)
-      if (!(await confirmar('Publicar nos dashboards todos os abastecimentos até ' + dataBR(ontem) + '? Os de hoje ficam para a próxima publicação.',
+      const espera = textoFila(filaPub);
+      if (!(await confirmar((espera ? 'Gravar no banco ' + espera + ' e publicar' : 'Publicar') + ' nos dashboards todos os abastecimentos até ' + dataBR(ontem) +
+        '? Os de hoje ficam para a próxima publicação.',
         { titulo: 'Publicar nos dashboards', ok: 'Publicar' }))) return;
       const b = el('ea-publicar'), txt = b.querySelector('.txt');
       b.disabled = true; txt.textContent = 'Publicando…';
@@ -529,15 +589,16 @@ export async function montar(ctx) {
     const curto = (s) => '<td title="' + esc(s) + '"><span class="ea-trunc">' + txt(s) + '</span></td>';
     const exc = excluida(l), rasc = excluir.has(l.linha);
     const edita = editar && !exc;   // excluído: só mostra (com "Desfazer" enquanto não salvo)
-    const estadoTxt = st ? '<small class="cidade-linha ea-st-' + st + '">' + esc(servidorExcl.has(l.linha) ? (st === 'aplicada' ? 'Excluído' : 'Exclusão: ' + NOME_ESTADO[st].toLowerCase()) : NOME_ESTADO[st]) + '</small>'
+    const estadoTxt = l.lote && !rasc ? '<small class="cidade-linha ea-st-espera" title="Lote ' + l.lote + ': entra no banco e nos dashboards quando alguém clicar em Publicar">Novo · aguardando publicação</small>'
+      : st ? '<small class="cidade-linha ea-st-' + st + '">' + esc(servidorExcl.has(l.linha) ? (st === 'aplicada' ? 'Excluído' : 'Exclusão: ' + NOME_ESTADO[st].toLowerCase()) : NOME_ESTADO[st]) + '</small>'
       : rasc ? '<small class="cidade-linha ea-st-excluir">Será excluído ao salvar</small>' : '';
     const acao = !editar ? '' : '<td class="ea-acao">' + (servidorExcl.has(l.linha) ? ''
       : '<button type="button" class="ea-excluir' + (rasc ? ' ea-desfazer' : '') + '" data-excluir="' + l.linha + '" title="' + (rasc ? 'Desfazer a exclusão' : 'Excluir este abastecimento') +
         '" aria-label="' + esc((rasc ? 'Desfazer a exclusão do abastecimento de ' : 'Excluir o abastecimento de ') + e.placa + ' em ' + fmtDia(l.dia)) + '">' +
         (rasc ? '↶' : '<svg aria-hidden="true"><use href="#i-lixeira"/></svg>') + '</button>') + '</td>';
     return '<tr data-linha="' + l.linha + '" class="' + (rascunho.has(l.linha) ? 'ea-tr-alterada' : '') + (exc ? ' ea-tr-excluida' : '') + (estado.destaque === l.linha ? ' selecionado' : '') + '">' +
-      (edita ? '<td class="ea-data" title="Linha ' + l.linha + '">' + campo(l, 'E', e.serial, 'd') + '</td>'
-        : '<td class="ea-data" title="Linha ' + l.linha + '">' + esc(fmtDia(e.dia).replace(/\/(\d{2})(\d{2})$/, '/$2')) +
+      (edita ? '<td class="ea-data" title="' + (l.lote ? 'Lote ' + l.lote : 'Linha ' + l.linha) + '">' + campo(l, 'E', e.serial, 'd') + '</td>'
+        : '<td class="ea-data" title="' + (l.lote ? 'Lote ' + l.lote : 'Linha ' + l.linha) + '">' + esc(fmtDia(e.dia).replace(/\/(\d{2})(\d{2})$/, '/$2')) +
         '<small class="cidade-linha">' + esc(hora(e.seg)) + '</small></td>') +
       '<td>' + (edita ? campo(l, 'F', e.placa, 'p') : '<strong>' + esc(e.placa) + '</strong>') + '<div class="ea-placa-cartao">' + seloCartao(l.cartao) + '</div>' + estadoTxt + '</td>' +
       (edita ? '<td>' + campo(l, 'L', e.mot, 'm') + '</td>' : curto(e.mot)) + curto(l.posto) + curto(l.fuel) +
@@ -601,7 +662,7 @@ export async function montar(ctx) {
             : Object.entries(a.celulas).map(([c, x]) => esc(ROTULO[c] || c) + ': ' + esc(valor(c, an[c])) + ' → <strong>' + esc(valor(c, x)) + '</strong>').join('<br>');
           return '<tr><td>' + esc(quando(a.criado_em)) + '</td><td>' + esc(a.usuario_nome) + '</td>' +
             '<td>' + esc(a.placa) + ' · ' + esc(fmtDia(dia)) + '<small class="cidade-linha">linha ' + a.linha + '</small></td><td class="ea-mud">' + mud + '</td>' +
-            '<td><span class="ea-st ea-st-' + a.estado + '">' + esc(NOME_ESTADO[a.estado] || a.estado) + '</span>' +
+            '<td><span class="ea-st ea-st-' + estadoDe(a) + '">' + esc(NOME_ESTADO[estadoDe(a)] || a.estado) + '</span>' +
             (a.mensagem ? '<small class="cidade-linha">' + esc(a.mensagem) + '</small>' : '') + '</td></tr>';
         }).join('') + '</tbody>'
       : '<tbody><tr><td><div class="vazio">Nenhuma correção nos últimos 7 dias.</div></td></tr></tbody>';
@@ -810,7 +871,13 @@ export async function montar(ctx) {
         if (!r.ok) throw new Error(j.erro || 'Não foi possível salvar (' + r.status + ').');
         alteracoes = [...j.alteracoes, ...alteracoes];
         rascunho.clear(); excluir.clear();
-        montarServidor(); refazerCadeias(); calcularSuspeitos(); desenhar();
+        if (itens.some((it) => it.linha < 0)) {   // abastecimento de lote que espera: o próprio lote mudou
+          const k = await buscarAlteracoes();
+          alteracoes = k.alteracoes; lotesEsperando = k.lotes || [];
+          usarLista(lista);
+        } else { montarServidor(); refazerCadeias(); calcularSuspeitos(); }
+        desenhar();
+        mostrarPublicacao(false);
         vigiar();
       } catch (e) {
         avisar(e.message, true);
@@ -846,7 +913,9 @@ export async function montar(ctx) {
     if (parado || timer) return;
     // a cada 30 s (era 10; 30/11/2026: com o banco fora do ar as correções ficavam aguardando e a tela consultava sem parar) e só com a
     // aba visível (escondida, confere ao voltar)
-    if (servidor.size || servidorExcl.size) timer = setTimeout(() => { if (document.hidden) { timer = null; document.addEventListener('visibilitychange', vigiar, { once: true }); return; } conferir(); }, 30 * 1000);
+    // só correções que vão ao banco na hora (bomba interna, automáticas): o que espera a publicação pode ficar dias parado
+    const naHora = alteracoes.some((a) => !a.espera && (a.estado === 'pendente' || a.estado === 'aguardando') && (servidor.has(a.linha) || servidorExcl.has(a.linha)));
+    if (naHora) timer = setTimeout(() => { if (document.hidden) { timer = null; document.addEventListener('visibilitychange', vigiar, { once: true }); return; } conferir(); }, 30 * 1000);
   }
 
   encherListas();

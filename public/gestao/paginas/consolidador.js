@@ -389,7 +389,7 @@ export async function montar(ctx) {
     b.disabled = !r.eventos.length || estado.gravado;
     b.textContent = estado.gravado ? 'Lote enviado' : 'Gravar ' + fmt.int(r.eventos.length) + ' linha(s)';
     nota.textContent = !r.eventos.length ? 'Nada novo para gravar.'
-      : estado.gravado ? 'Acompanhe abaixo, em "Lotes gravados".'
+      : estado.gravado ? 'Os abastecimentos já aparecem no Editar abastecimentos para conferir; vão para o banco e os dashboards no "Publicar nos dashboards".'
       : (pendPostos || pendMot) ? 'Atenção: ' + [pendPostos ? pendPostos + ' posto(s) pendente(s) ficam em branco' : '', pendMot ? pendMot + ' linha(s) sem motorista' : ''].filter(Boolean).join(' e ') + '.'
       : '';
   }
@@ -425,7 +425,8 @@ export async function montar(ctx) {
           const cls = x.estado === 'aplicada' ? 'selo-ok' : x.estado === 'erro' ? 'selo-bloq' : 'selo-espera';
           return '<tr><td>' + esc(quando(x.criado_em)) + '</td><td>' + esc(x.usuario_nome) + '</td><td class="n">' + fmt.int(x.resumo.total) + '</td>' +
             '<td class="trunc">' + esc((x.resumo.arquivos || []).filter(Boolean).join(', ') || '—') + '</td>' +
-            '<td><span class="selo ' + cls + '">' + esc(NOME_ESTADO[x.estado]) + (x.linha_inicial ? ' (linhas ' + x.linha_inicial + ' a ' + x.linha_final + ')' : '') + '</span>' +
+            // espera = 1 (01/12/2026): vai para o banco só no "Publicar nos dashboards" do Editar abastecimentos
+            '<td><span class="selo ' + cls + '">' + esc(x.espera && x.estado === 'pendente' ? 'Aguardando publicação' : NOME_ESTADO[x.estado]) + (x.linha_inicial ? ' (linhas ' + x.linha_inicial + ' a ' + x.linha_final + ')' : '') + '</span>' +
             (x.mensagem ? '<small class="cidade-linha">' + esc(x.mensagem) + '</small>' : '') +
             // lote das APIs dos cartões: avisos do motor (posto novo, motorista sem matrícula...) para conferir depois
             (x.resumo.origem === 'api' && x.resumo.avisos && x.resumo.avisos.length
@@ -453,11 +454,11 @@ export async function montar(ctx) {
     if (r.ok) { await carregarInfo(); desenharRelacionados(); if (estado.ultimo && entradas) rodar(); } else b.disabled = false;
   });
 
-  // enquanto houver lote esperando o vigia, confere a cada 10 s
+  // enquanto houver lote sendo gravado, confere a cada 10 s (o que espera a publicação pode ficar dias: não conta)
   let tAcomp = null;
   function acompanhar() {
     clearTimeout(tAcomp);
-    if (!info.lotes.some((l) => l.estado === 'pendente' || l.estado === 'aguardando')) return;
+    if (!info.lotes.some((l) => !l.espera && (l.estado === 'pendente' || l.estado === 'aguardando'))) return;
     tAcomp = setTimeout(async () => {
       try { await carregarInfo(); desenharLotes(); } catch (e) {}
       acompanhar();
