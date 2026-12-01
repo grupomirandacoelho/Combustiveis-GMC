@@ -14,6 +14,24 @@
 // (a equipe de manutenção; decisão do usuário "A equipe de manutenção") ou quem configura.
 import { usuarioDaSessao, json } from '../../../lib/auth.js';
 import { pode } from '../../../lib/permissoes.js';
+import { normalizarChave } from '../../../lib/cadastros.js';
+import { lista as listaCadastro } from '../cadastros/[tipo].js';
+
+// placa -> unidade do cadastro de placas; alterações pendentes (editar/adicionar com unidade) valem por cima, na ordem em que entraram
+export function unidadesDoCadastro(itens, pendentes) {
+  const m = new Map();
+  for (const r of itens || []) {
+    const p = normalizarChave('placas', r && r.placa);
+    if (p) m.set(p, r.unidade ? String(r.unidade).trim() || null : null);
+  }
+  for (const a of pendentes || []) {
+    let d = {};
+    try { d = typeof a.dados === 'string' ? JSON.parse(a.dados) : a.dados || {}; } catch {}
+    const p = normalizarChave('placas', a.chave || d.placa);
+    if (p && 'unidade' in d) m.set(p, d.unidade ? String(d.unidade).trim() || null : null);
+  }
+  return m;
+}
 
 const PLACA = /^[A-Z]{3}\d[A-Z0-9]\d{2}$/;
 const ESTADOS = ['prevista', 'enviada', 'realizada', 'perdida'];
@@ -34,6 +52,14 @@ export async function onRequestGet({ request, env }) {
       FROM manut_revisoes ORDER BY placa, km_previsto`),
     env.DB.prepare('SELECT placa, dia, km FROM km_viradas'),
   ]);
+  // unidade de cada placa = a do cadastro (Cadastros > Placas), com as alterações ainda não gravadas por cima (01/12/2026; usuário:
+  // "siga a regra do cadastro dos veiculos para separar as unidades"). Sem cadastro disponível, fica a unidade da planilha importada.
+  let cadastro = new Map();
+  try {
+    const [{ itens: lista }, pend] = await Promise.all([listaCadastro(env, 'placas'),
+      env.DB.prepare("SELECT acao, chave, dados FROM alteracoes_cadastros WHERE tipo = 'placas' AND estado IN ('pendente', 'aguardando') ORDER BY id").all()]);
+    cadastro = unidadesDoCadastro(lista, pend.results);
+  } catch {}
   const porPlano = new Map();
   for (const it of itens.results) {
     let produtos = [];
@@ -43,7 +69,8 @@ export async function onRequestGet({ request, env }) {
   }
   return json({
     planos: planos.results.map((p) => ({ ...p, ativo: !!p.ativo, itens: porPlano.get(p.id) || [] })),
-    veiculos: veiculos.results.map((v) => ({ ...v, ativo: !!v.ativo })),
+    veiculos: veiculos.results.map((v) => ({ ...v, ativo: !!v.ativo, unidade: cadastro.has(v.placa) ? cadastro.get(v.placa) : v.unidade,
+      unidade_do_cadastro: cadastro.has(v.placa) })),
     revisoes: revisoes.results,
     ajustes: ajustes.results,
     pode: { registrar: pode(u, 'manutencao-preventivas-editar', 'manutencao-planos-editar'), configurar: pode(u, 'manutencao-planos-editar') },

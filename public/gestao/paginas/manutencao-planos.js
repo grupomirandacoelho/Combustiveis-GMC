@@ -247,6 +247,8 @@ export async function montar(ctx) {
     if (v) {
       f.placa.value = v.placa; f.plano.value = String(v.plano_id); f.unidade.value = v.unidade || ''; f.marca.value = v.marca || ''; f.modelo.value = v.modelo || '';
       f.inicio.value = v.km_inicio ? fmt.int(v.km_inicio) : ''; f.obs.value = v.observacao || ''; f.ativo.checked = v.ativo;
+      // a unidade segue o cadastro da placa (Cadastros > Placas); muda-se lá
+      if (v.unidade_do_cadastro) { f.unidade.readOnly = true; f.unidade.title = 'Vem do cadastro da placa (Cadastros > Placas). Para mudar, altere lá.'; }
     }
     const mostrarKm = () => {
       const k = kms.get(f.placa.value.toUpperCase().replace(/[^A-Z0-9]/g, ''));

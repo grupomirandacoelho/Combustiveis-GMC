@@ -6,6 +6,11 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 01/12/2026
 
+- **Acompanhamento de preventivas separado pelas unidades do cadastro** (usuário: "siga a regra do cadastro dos veiculos para separar
+  as unidades, ou seja, se uma placa X está em uma unidade Y ele precisa estar aparecendo nela nessa tela também"): a unidade de cada
+  placa (coluna e filtro "Unidade") agora é a do Cadastros > Placas, com as alterações ainda não gravadas já valendo; antes era a
+  sigla da planilha importada (BA, PA, SA...) ou vazia. Nos Planos de preventiva a unidade da placa passa a ser só leitura (muda-se no
+  cadastro).
 - **Sem os quadros de resumo na Consulta de KM e no Controle de Hodômetro** (usuário: "Pode tirar esses blocos de informação, ficam em
   Consulta de KM e em Controle de Hodometro"): saíram os números de cima (Placas, Com leitura nos últimos 30 dias, Sem leitura há mais de
   30 dias, Leituras para conferir; e o quadro "Hodômetro de cada placa" com Placas com hodômetro, Com ajuste, Acima de 1 milhão, Com

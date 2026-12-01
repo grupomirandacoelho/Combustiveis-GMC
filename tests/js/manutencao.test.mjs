@@ -179,3 +179,24 @@ test('grupo Manutenção no menu, nas permissões e no carregamento dos abasteci
   assert.match(imp, /AVISO_PADRAO = 5000/);
   for (const p of ['paginas/manutencao-preventivas.js', 'paginas/manutencao-planos.js']) assert.doesNotMatch(ler('public/gestao/' + p), /history\.replaceState|confirm\(/, p);
 });
+
+test('unidade de cada placa segue o cadastro de placas, com as alterações pendentes por cima', async () => {
+  // usuário (01/12/2026): "siga a regra do cadastro dos veiculos para separar as unidades, ou seja, se uma placa X está em uma
+  // unidade Y ele precisa estar aparecendo nela nessa tela também"
+  const m = Manut.unidadesDoCadastro(
+    [{ placa: 'GWI-0H00', unidade: 'FEIRA DE SANTANA' }, { placa: 'abc1d23', unidade: 'SALVADOR' }, { placa: 'XYZ9A99', unidade: '' }],
+    [{ acao: 'editar', chave: 'ABC1D23', dados: JSON.stringify({ unidade: 'ITABUNA' }) },
+      { acao: 'editar', chave: 'GWI0H00', dados: '{"modelo":"1634"}' },
+      { acao: 'adicionar', chave: null, dados: { placa: 'NEW1A11', unidade: 'CAMACARI' } }]);
+  assert.equal(m.get('GWI0H00'), 'FEIRA DE SANTANA', 'alteração sem unidade não mexe');
+  assert.equal(m.get('ABC1D23'), 'ITABUNA', 'alteração pendente vale por cima');
+  assert.equal(m.get('NEW1A11'), 'CAMACARI');
+  assert.equal(m.get('XYZ9A99'), null);
+  // sem cadastro disponível (sem banco nem KV no teste), fica a unidade da planilha importada
+  const { pedir } = await portal();
+  const pid = (await pedir('tadm', { acao: 'plano', plano: { nome: 'Plano U', marca: 'MERCEDES', modelos: '1634', aviso_km: 1500, itens: [{ seq: 'SEQ 001', km: 10000 }] } })).j.id;
+  await pedir('tadm', { acao: 'veiculo', veiculo: { placa: 'GWI0H00', plano_id: pid, unidade: 'SA' } });
+  const v = (await pedir('teq')).j.veiculos[0];
+  assert.deepEqual([v.unidade, v.unidade_do_cadastro], ['SA', false]);
+  assert.match(fs.readFileSync('public/gestao/paginas/manutencao-planos.js', 'utf8'), /if \(v\.unidade_do_cadastro\) \{ f\.unidade\.readOnly = true;/);
+});
