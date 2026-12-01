@@ -6,6 +6,10 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 01/12/2026
 
+- **Sem os quadros de resumo na Consulta de KM e no Controle de Hodômetro** (usuário: "Pode tirar esses blocos de informação, ficam em
+  Consulta de KM e em Controle de Hodometro"): saíram os números de cima (Placas, Com leitura nos últimos 30 dias, Sem leitura há mais de
+  30 dias, Leituras para conferir; e o quadro "Hodômetro de cada placa" com Placas com hodômetro, Com ajuste, Acima de 1 milhão, Com
+  aviso). As telas abrem direto na lista de placas; os filtros e a contagem da lista continuam.
 - **Planos de preventiva sem rolagem lateral** (usuário: "Em "Planos de preventiva" ajusta a rolagem lateral de planos por modelos e
   em ambas as listas coloca a rolagem igual fez no acompanhamento de preventivas"): as listas "Planos por modelo" e "Placas no controle"
   cabem na largura da tela (textos longos quebram linha; em telas menores somem as colunas menos usadas) e rolam dentro do próprio

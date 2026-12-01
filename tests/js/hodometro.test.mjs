@@ -113,3 +113,14 @@ test('menu Operacional, permissões e ligações: Consulta de KM e preventivas u
   assert.match(css, /#mpv-placas th:nth-child\(8\)\{width:150px;\}/);
   assert.match(ler('scripts/manutencao_modelos.py'), /'Nome do Bem'/);
 });
+
+test('Consulta de KM e Controle de Hodômetro sem os quadros de resumo no topo', () => {
+  // usuário (01/12/2026): "Pode tirar esses blocos de informação, ficam em Consulta de KM e em Controle de Hodometro"
+  const km = fs.readFileSync('public/gestao/dashboards/consulta-km.js', 'utf8');
+  assert.doesNotMatch(km, /km-resumo|Com leitura nos últimos 30 dias|Leituras para conferir/);
+  assert.match(km, /id="km-conta"/);
+  const ho = fs.readFileSync('public/gestao/paginas/controle-hodometro.js', 'utf8');
+  assert.doesNotMatch(ho, /ho-resumo|Hodômetro de cada placa|Placas com hodômetro/);
+  assert.match(ho, /id="ho-conta"/);
+  assert.match(ho, /value="milhao">Acima de 1 milhão/);
+});

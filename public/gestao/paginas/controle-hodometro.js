@@ -59,11 +59,6 @@ export async function montar(ctx) {
   montarPlacas();
 
   pagina.innerHTML = `
-    <section class="painel">
-      <div class="painel-cab"><h2>Hodômetro de cada placa</h2></div>
-      <p class="nota">O KM real é o hodômetro do último abastecimento mais os ajustes da placa (virada de 1 milhão ou KM corrigido). Ele vale na Consulta de KM e nas preventivas.</p>
-      <dl class="apoio apoio-pilha" id="ho-resumo"></dl>
-    </section>
     <section class="painel painel-tabela">
       <div class="painel-cab"><h2>Placas</h2><span class="conta" id="ho-conta"></span></div>
       <div class="tabela-ferramentas mn-ferramentas">
@@ -94,11 +89,8 @@ export async function montar(ctx) {
       (!mostrar || (mostrar === 'aviso' ? p.avisos.length : mostrar === 'ajuste' ? p.vs.length : p.real >= MILHAO)));
     el('ho-conta').textContent = fmt.int(ls.length) + (ls.length === 1 ? ' placa' : ' placas');
     t.atualizar(ls);
-    el('ho-resumo').innerHTML = [['Placas com hodômetro', placas.length], ['Com ajuste', placas.filter((p) => p.vs.length).length],
-      ['Acima de 1 milhão', placas.filter((p) => p.real >= MILHAO).length], ['Com aviso', placas.filter((p) => p.avisos.length).length]]
-      .map(([r, n]) => '<div><dt>' + esc(r) + '</dt><dd><span class="num">' + fmt.int(n) + '</span></dd></div>').join('');
   }
-  ctx.definirSub('Hodômetro e KM real de cada placa, pelos abastecimentos até ' + fmtDia(dados.diaMax) + '.');
+  ctx.definirSub('Hodômetro e KM real de cada placa (painel + virada de 1 milhão ou KM corrigido), pelos abastecimentos até ' + fmtDia(dados.diaMax) + '.');
 
   // ---------- janela da placa ----------
   function abrirPlaca(placa) {

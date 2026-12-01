@@ -7,7 +7,7 @@
 //  - correções do "Editar abastecimentos" (hodômetro, placa, exclusão; /api/km-correcoes) valem por cima da Base
 //    enquanto a Base ainda tiver o valor antigo
 import { carregarDados, fmt, esc, fmtDia, diaIso, placaDesabilitada } from '../lib/dados.js';
-import { htmlApoio, botoesMaisMenos } from '../lib/filtros.js';
+import { botoesMaisMenos } from '../lib/filtros.js';
 import { ligarBaixar } from '../lib/baixar.js';
 import { kmReal, quedaDeVirada, ehVirada, textoAjuste } from '../lib/hodometro.js';
 
@@ -101,7 +101,6 @@ export async function montar(ctx) {
   const estado = { busca: '', unidade: '', categoria: '', ordem: { campo: 'placa', dir: 1 }, limite: POR_PAGINA, aberta: null };
 
   pagina.innerHTML = `
-    <dl class="apoio apoio-pilha" id="km-resumo"></dl>
     <section class="painel painel-tabela">
       <div class="painel-cab"><h2>Quilometragem por placa</h2><span class="conta" id="km-conta"></span></div>
 
@@ -157,13 +156,6 @@ export async function montar(ctx) {
 
   function desenhar() {
     const lista = visiveis();
-    const recentes = lista.filter((p) => p.dia > dados.diaMax - 30).length;
-    el('km-resumo').innerHTML = htmlApoio([
-      { rot: 'Placas', val: fmt.int(lista.length) },
-      { rot: 'Com leitura nos últimos 30 dias', val: fmt.int(recentes) },
-      { rot: 'Sem leitura há mais de 30 dias', val: fmt.int(lista.length - recentes) },
-      { rot: 'Leituras para conferir', val: fmt.int(lista.filter((p) => p.alerta).length) },
-    ]);
     el('km-conta').textContent = fmt.int(lista.length) + (lista.length === 1 ? ' placa' : ' placas');
     el('km-tabela').innerHTML =
       '<thead><tr>' + COLUNAS.map((col) => {
