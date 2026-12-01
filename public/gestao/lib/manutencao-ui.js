@@ -55,7 +55,7 @@ export function abrirRegistro(o) {
           <label class="campo-form largo"><span>Revisão</span><select name="rev">${opcoes.map((r) => '<option value="' + chave(r) + '"' + (r === atual ? ' selected' : '') + '>' +
             esc(rotuloItem(r.item, r.km_previsto)) + ' — ' + esc(SITUACOES[situacao(r, kmAtual, plano && plano.aviso_km)].rot) + '</option>').join('')}</select></label>
           <label class="campo-form"><span>Situação</span><select name="estado">
-            <option value="enviada">Enviada à oficina</option><option value="realizada">Realizada</option>
+            <option value="enviada">Adicionado à programação</option><option value="realizada">Realizada</option>
             <option value="perdida">Perdida (não foi feita)</option><option value="prevista">Prevista (reabrir)</option></select></label>
           ${configurar ? '<label class="campo-form"><span>KM previsto</span><input name="previsto" inputmode="numeric" autocomplete="off"></label>' : ''}
           <label class="campo-form mn-so-realizada"><span>KM em que foi feita</span><input name="km" inputmode="numeric" autocomplete="off" placeholder="Ex.: 125.300"></label>

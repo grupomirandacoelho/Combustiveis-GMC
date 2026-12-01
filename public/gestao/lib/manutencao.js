@@ -12,7 +12,7 @@ export const ESTADOS = ['prevista', 'enviada', 'realizada', 'perdida'];
 export const SITUACOES = {
   vencida: { rot: 'Passou do KM', cls: 'mn-vencida', ordem: 0 },
   proxima: { rot: 'Próxima', cls: 'mn-proxima', ordem: 1 },
-  enviada: { rot: 'Enviada à oficina', cls: 'mn-enviada', ordem: 2 },
+  enviada: { rot: 'Adicionado à programação', cls: 'mn-enviada', ordem: 2 },   // 01/12/2026: era "Enviada à oficina" (pedido do usuário)
   semkm: { rot: 'Sem KM', cls: 'mn-semkm', ordem: 3 },
   futura: { rot: 'Em dia', cls: 'mn-futura', ordem: 4 },
   realizada: { rot: 'Realizada', cls: 'mn-realizada', ordem: 5 },

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { revisoesDaPlaca, resumoDaPlaca, situacao, kmAtualPorPlaca, feitaDepois, rotuloItem } from '../../public/gestao/lib/manutencao.js';
+import { SITUACOES, revisoesDaPlaca, resumoDaPlaca, situacao, kmAtualPorPlaca, feitaDepois, rotuloItem } from '../../public/gestao/lib/manutencao.js';
 import { sha256 } from '../../lib/auth.js';
 import { CATALOGO, USAM_DADOS } from '../../lib/permissoes.js';
 import * as Manut from '../../functions/api/manutencao/index.js';
@@ -57,6 +57,8 @@ test('situação pelo km atual e o aviso do plano; resumo da placa para o acompa
   assert.equal(res.faltam, -2000);
   assert.equal(res.ultimaFeita.km_realizado, 25100);
   assert.equal(rotuloItem(METEOR.itens[1], 25000), 'SEQ 001 · 25 mil km');
+  // 01/12/2026 (usuário): "Enviada à oficina" passou a se chamar "Adicionado à programação" (o valor gravado continua 'enviada')
+  assert.equal(SITUACOES.enviada.rot, 'Adicionado à programação');
 });
 
 test('km atual = leitura mais recente de cada placa (não a maior)', () => {

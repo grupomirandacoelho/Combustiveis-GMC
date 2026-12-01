@@ -21,7 +21,7 @@ const VAZIO = '(vazio)';
 const CARTOES = [
   { sit: 'vencida', rot: 'Passaram do KM' },
   { sit: 'proxima', rot: 'Próximas' },
-  { sit: 'enviada', rot: 'Enviadas à oficina' },
+  { sit: 'enviada', rot: 'Adicionados à programação' },
   { sit: 'futura', rot: 'Em dia' },
 ];
 

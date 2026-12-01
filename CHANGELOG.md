@@ -6,6 +6,10 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 01/12/2026
 
+- **"Enviada à oficina" agora é "Adicionado à programação"** (usuário: "Altere o status "Enviada a oficina" para "Adicionado a
+  programação""): o nome da situação mudou no selo, na janela de registrar a revisão e no indicador do Acompanhamento de preventivas
+  ("Adicionados à programação"). As revisões já marcadas continuam na mesma situação.
+
 - **Acompanhamento de preventivas sem rolagem lateral** (usuário: "Não quero rolagem lateral, ajuste para caber tudo na tela" e "Em vez
   de ter uma grande rolagem para baixo faça igual é em Editar abastecimentos"): a tabela cabe na largura da tela (textos longos quebram
   linha; "Última feita" ficou só na janela de revisões da placa; em telas menores somem Observação e, no celular, Modelo, KM atual e

@@ -794,7 +794,7 @@ const DESCRICOES = {
   'abastecimentos': 'Corrige hodômetro, valor por litro e informações adicionais dos abastecimentos.',
   'conferencia-cartoes': 'Compara os abastecimentos do portal com a Ticket e a TruckPag, separando o que mudou no cartão das correções feitas no portal.',
   'cartoes-frota': 'Situação dos cartões Ticket, TruckPag e Veloe de cada placa, último uso e avisos dos motoristas.',
-  'manutencao-preventivas': 'Revisões preventivas de cada placa pelo KM atual: o que passou do KM, o que está próximo e o que foi enviado à oficina.',
+  'manutencao-preventivas': 'Revisões preventivas de cada placa pelo KM atual: o que passou do KM, o que está próximo e o que foi adicionado à programação.',
   'manutencao-planos': 'Planos de preventiva por modelo (revisões, KM e produtos) e as placas de cada plano.',
   'cadastro-placas': 'Cadastro dos veículos: categoria, unidade, meta, ponto crítico e tanque.',
   'cadastro-motoristas': 'Cadastro dos motoristas: unidade, usuário da área do motorista, senhas dos cartões e últimos acessos.',
