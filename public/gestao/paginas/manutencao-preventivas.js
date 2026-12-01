@@ -7,11 +7,14 @@
 // A equipe registra (permissão manutencao-preventivas-editar): enviada à oficina, realizada (km e data), perdida, observação.
 // Ajustes de 01/12/2026 (usuário): busca de placa; lápis "Editar situação" no fim da linha; coluna Modelo com a marca/modelo da própria
 // placa (do cadastro do sistema, placas.xlsx) em vez do plano (que junta vários modelos); km real com a virada do hodômetro.
+// 01/12/2026 (usuário: "Não quero rolagem lateral, ajuste para caber tudo na tela" e "Em vez de ter uma grande rolagem para baixo faça
+// igual é em Editar abastecimentos"): tabela de largura fixa (textos longos cortados), "Última feita" só na janela da placa, colunas
+// menos importantes somem na tela estreita e a tabela tem rolagem própria com o cabeçalho preso (gestao.css .mn-rolagem).
 import { carregarDados, fmt, esc, fmtDia } from '../lib/dados.js';
 import { criarFiltros } from '../lib/filtros.js';
 import { tabelaOrdenavel } from '../lib/tabela.js';
 import { SITUACOES, resumoDaPlaca, kmAtualPorPlaca, rotuloItem } from '../lib/manutencao.js';
-import { buscarManutencao, abrirRegistro, abrirRevisoesPlaca, seloSituacao, kmTxt } from '../lib/manutencao-ui.js';
+import { buscarManutencao, abrirRegistro, abrirRevisoesPlaca, seloSituacao } from '../lib/manutencao-ui.js';
 
 const VAZIO = '(vazio)';
 // indicadores no topo; clicar filtra a situação ("Em dia" conta também as placas sem KM)
@@ -57,7 +60,7 @@ export async function montar(ctx) {
         <label class="campo-form"><span>Pesquisar placa</span><input id="mp-busca" type="search" autocomplete="off" maxlength="8" placeholder="Ex.: HFD9565"></label>
       </div>
       <p class="nota">Clique numa placa para ver todas as revisões dela. O KM atual é o último hodômetro dos abastecimentos${Number.isFinite(ultimaLeitura) ? ' (leituras até ' + esc(fmtDia(ultimaLeitura)) + ')' : ''}.</p>
-      <div class="tabela-rolagem"><table class="dados mn-tabela" id="mp-tabela"></table></div>
+      <div class="tabela-rolagem mn-rolagem"><table class="dados mn-tabela" id="mp-tabela"></table></div>
     </section>`;
   const el = (id) => pagina.querySelector('#' + id);
   const v = (x) => (x === null || x === undefined || x === '' ? VAZIO : String(x));
@@ -84,12 +87,12 @@ export async function montar(ctx) {
       { id: 'km', rot: 'KM atual', n: true, v: (l) => l.km, html: (l) => (l.km === null ? '<span class="sem-dado">—</span>' : fmt.int(l.km) +
         (l.diaKm !== null ? '<small class="cidade-linha">' + esc(fmtDia(l.diaKm)) + (l.painel !== l.km ? ' · painel ' + fmt.int(l.painel) : '') + '</small>' : '')) },
       { id: 'proxima', rot: 'Próxima revisão', n: true, v: (l) => (l.proxima ? l.proxima.km_previsto : null),
-        html: (l) => (l.proxima ? esc(rotuloItem(l.proxima.item, l.proxima.km_previsto)) + (l.vencidas > 1 ? '<small class="cidade-linha mn-passou">' + l.vencidas + ' revisões passaram do KM</small>' : '') : '—') },
+        // embaixo: quanto falta (na tela estreita a coluna Faltam some) e quantas já passaram do km
+        html: (l) => (l.proxima ? esc(rotuloItem(l.proxima.item, l.proxima.km_previsto)) + '<small class="cidade-linha mn-so-estreita">' + faltamTxt(l) + '</small>' +
+          (l.vencidas > 1 ? '<small class="cidade-linha mn-passou">' + l.vencidas + ' revisões passaram do KM</small>' : '') : '—') },
       { id: 'faltam', rot: 'Faltam', n: true, v: (l) => l.faltam, html: faltamTxt },
       // situação primeiro, depois o que falta menos (ordem de urgência)
       { id: 'sit', rot: 'Situação', v: (l) => SITUACOES[l.situacao].ordem * 1e8 + (l.faltam === null ? 5e7 : Math.max(-4e7, Math.min(4e7, l.faltam))), html: (l) => seloSituacao(l.situacao) },
-      { id: 'feita', rot: 'Última feita', v: (l) => (l.ultimaFeita ? l.ultimaFeita.km_realizado : null),
-        html: (l) => (l.ultimaFeita ? esc(l.ultimaFeita.item ? l.ultimaFeita.item.seq : '') + '<small class="cidade-linha">' + esc(kmTxt(l.ultimaFeita.km_realizado)) + '</small>' : '<span class="sem-dado">—</span>') },
       { id: 'obs', rot: 'Observação', v: (l) => (l.proxima && l.proxima.observacao) || l.v.observacao || '',
         html: (l) => { const o = (l.proxima && l.proxima.observacao) || l.v.observacao; return o ? '<span class="mn-obs" title="' + esc(o) + '">' + esc(o) + '</span>' : '<span class="sem-dado">—</span>'; } },
       ...(registrar ? [{ id: 'acao', rot: 'Editar', v: null, html: (l) => (l.proxima ? '<button type="button" class="btn-lixeira btn-editar" data-registrar="' + esc(l.v.placa) +

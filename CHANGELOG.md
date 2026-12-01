@@ -6,6 +6,11 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 01/12/2026
 
+- **Acompanhamento de preventivas sem rolagem lateral** (usuário: "Não quero rolagem lateral, ajuste para caber tudo na tela" e "Em vez
+  de ter uma grande rolagem para baixo faça igual é em Editar abastecimentos"): a tabela cabe na largura da tela (textos longos quebram
+  linha; "Última feita" ficou só na janela de revisões da placa; em telas menores somem Observação e, no celular, Modelo, KM atual e
+  Faltam, que passa para embaixo da próxima revisão) e rola dentro do próprio quadro, com o cabeçalho preso.
+
 - **Hodômetros virados e publicação dos abastecimentos editados** (usuário: "vira o hodômetro das 16 placas com aviso" e "Terminei de
   editar os abastecimentos"): 9 placas viradas (GWH3B40, HFD9565, HIB6D67, JOU3749, JQF6G83, JRU1965, NTE6696, OQW8488, PPB6C34), com a
   data da queda ou, quando virou antes das leituras do portal, desde a primeira leitura; OQW8485, PPB6C32, PPB6C33 e HIB6D61 já estavam

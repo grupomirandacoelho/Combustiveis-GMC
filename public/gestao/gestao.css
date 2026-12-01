@@ -1808,3 +1808,28 @@ tr.mn-inativa td{opacity:.6;}
   .mn-produto{grid-template-columns:1fr 1fr;}
   .mn-produto .campo-form:first-child{grid-column:1 / -1;}
 }
+/* Acompanhamento de preventivas sem rolagem lateral e com rolagem própria, como o Editar abastecimentos (01/12/2026). Colunas:
+   1 placa, 2 modelo, 3 km atual, 4 próxima revisão, 5 faltam, 6 situação, 7 observação, 8 editar */
+.mn-rolagem{max-height:min(70vh,760px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;}
+table.mn-tabela{table-layout:fixed;width:100%;font-size:12.5px;}
+table.mn-tabela thead th{position:sticky;top:0;z-index:2;background:var(--cartao);}
+table.mn-tabela th button{padding:8px 5px;line-height:1.2;white-space:normal;}
+table.mn-tabela td{padding:7px 5px;vertical-align:top;overflow:hidden;white-space:normal;overflow-wrap:anywhere;}
+table.mn-tabela th:nth-child(1){width:84px;}
+table.mn-tabela th:nth-child(3){width:96px;}
+table.mn-tabela th:nth-child(4){width:150px;}
+table.mn-tabela th:nth-child(5){width:104px;}
+table.mn-tabela th:nth-child(6){width:126px;}
+table.mn-tabela th:nth-child(8){width:52px;}
+table.mn-tabela .mn-obs{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;}
+table.mn-tabela .cidade-linha{white-space:normal;}
+table.mn-tabela .mn-obs{max-width:none;}
+table.mn-tabela .mn-st{white-space:normal;}
+.mn-so-estreita{display:none !important;}
+@media (max-width:1180px){ table.mn-tabela :is(th, td):nth-child(7){display:none;} }
+@media (max-width:820px){
+  table.mn-tabela :is(th, td):is(:nth-child(2), :nth-child(3), :nth-child(5)){display:none;}
+  table.mn-tabela th:nth-child(1){width:70px;} table.mn-tabela th:nth-child(4){width:auto;} table.mn-tabela th:nth-child(6){width:92px;} table.mn-tabela th:nth-child(8){width:40px;}
+  .mn-so-estreita{display:block !important;}
+  table.mn-tabela th:nth-child(8) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}   /* título só para leitor de tela */
+}

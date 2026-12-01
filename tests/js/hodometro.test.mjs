@@ -98,5 +98,12 @@ test('menu Operacional, permissões e ligações: Consulta de KM e preventivas u
   assert.match(prev, /id="mp-busca"/);
   assert.match(prev, /rot: 'Editar', v: null/);
   assert.match(prev, /\{ id: 'modelo', rot: 'Modelo'/);
+  // sem rolagem lateral e com rolagem própria, como o Editar abastecimentos (01/12/2026)
+  assert.match(prev, /class="tabela-rolagem mn-rolagem"/);
+  assert.doesNotMatch(prev, /rot: 'Última feita'/);
+  const css = ler('public/gestao/gestao.css');
+  assert.match(css, /\.mn-rolagem\{max-height:min\(70vh,760px\);overflow-y:auto;overflow-x:hidden;/);
+  assert.match(css, /table\.mn-tabela\{table-layout:fixed;width:100%;/);
+  assert.match(css, /table\.mn-tabela thead th\{position:sticky;top:0;/);
   assert.match(ler('scripts/manutencao_modelos.py'), /'Nome do Bem'/);
 });
