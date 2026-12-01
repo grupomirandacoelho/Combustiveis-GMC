@@ -6,6 +6,12 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 01/12/2026
 
+- **Abastecimentos de 30/11 no portal com o Supabase ainda bloqueado** (usuário: "traz o D-1 de 30/11 para o site"): a rotina dos
+  cartões foi rodada daqui, já com o estado guardado no portal. Entraram 52 abastecimentos (22 Ticket e 30 TruckPag, lotes 127 e
+  128), os dashboards foram publicados até 30/11 e o portal recebeu as listas novas (63.798 abastecimentos). A API da Ticket estava
+  fora do ar (erro 500 em qualquer dia): da Ticket só entrou o que já tinha sido lido em 30/11 até as 14h29; o resto da tarde entra
+  quando a Ticket voltar.
+
 - **Consumo do banco (Supabase) reduzido** (usuário: "dê uma olhada nas entradas e saídas no banco de dados para ver se tem algum dado
   no site que é inserido ou extraído de forma errada que faça com que o consumo seja alto" e "Pode fazer a mudança"): o bloqueio do
   Supabase (cota de 5 GB/mês de tráfego de saída) veio das rotinas da nuvem baixando arquivos inteiros a cada rodada — a das APIs dos
