@@ -6,6 +6,16 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 01/12/2026
 
+- **Manutenção preventiva no portal** (usuário: "Agora vamos sair um pouco dos abastecimentos e começar a criar algumas coisas na
+  manutenção [...] Faça um grupo chamado "Manutenção" e coloque essas telas nesse grupo"): grupo novo "Manutenção" no menu com duas telas.
+  **Acompanhamento de preventivas** (para a equipe de manutenção): uma linha por placa com a próxima revisão, o KM atual (último hodômetro
+  dos abastecimentos), quanto falta e a situação (Passou do KM, Próxima, Enviada à oficina, Em dia); a equipe marca enviada à oficina,
+  realizada (KM e data) ou perdida, com observação. **Planos de preventiva** (configuração): os planos por modelo com as revisões
+  (SEQ e KM), o aviso (padrão 5.000 km; 8.160 e MB 1634 com 1.500 km, editável) e os produtos de cada revisão; as placas de cada plano e
+  as revisões de cada placa. A planilha Acompanhamento Preventiva.xlsx foi importada inteira: 12 planos, 172 placas e 553 revisões, com
+  as observações. Por enquanto fica no portal; o desenho das tabelas no banco (ligadas ao cadastro de veículos) está em docs/MANUTENCAO.md
+  e vai para o Supabase quando o bloqueio acabar.
+
 - **Abastecimentos só entram no banco ao publicar** (usuário: "O ideal seria eu alterar os abastecimentos e depois eles entram no banco
   de dados, quando eu clico em publicar, se tiver como fazer isso ate depois que o supabase voltar era melhor, bom que podemos alterar
   várias vezes sem alterar dentro do banco"; decisões "Tudo espera" e "Dá erro e você me chama"): os lotes do Consolidador, o D-1 das

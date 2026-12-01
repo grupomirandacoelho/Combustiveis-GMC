@@ -502,6 +502,15 @@ const ROTAS = {
     titulo: 'Cartões frota',
     montar: (ctx) => import('./paginas/cartoes.js').then((m) => m.montar(ctx)),
   },
+  // manutenção preventiva (01/12/2026)
+  'manutencao-preventivas': {
+    titulo: 'Acompanhamento de preventivas',
+    montar: (ctx) => import('./paginas/manutencao-preventivas.js').then((m) => m.montar(ctx)),
+  },
+  'manutencao-planos': {
+    titulo: 'Planos de preventiva',
+    montar: (ctx) => import('./paginas/manutencao-planos.js').then((m) => m.montar(ctx)),
+  },
   'cadastro-placas': {
     titulo: 'Placas',
     montar: (ctx) => import('./paginas/cadastros.js').then((m) => m.montar(ctx, 'placas')),
@@ -779,6 +788,8 @@ const DESCRICOES = {
   'abastecimentos': 'Corrige hodômetro, valor por litro e informações adicionais dos abastecimentos.',
   'conferencia-cartoes': 'Compara os abastecimentos do portal com a Ticket e a TruckPag, separando o que mudou no cartão das correções feitas no portal.',
   'cartoes-frota': 'Situação dos cartões Ticket, TruckPag e Veloe de cada placa, último uso e avisos dos motoristas.',
+  'manutencao-preventivas': 'Revisões preventivas de cada placa pelo KM atual: o que passou do KM, o que está próximo e o que foi enviado à oficina.',
+  'manutencao-planos': 'Planos de preventiva por modelo (revisões, KM e produtos) e as placas de cada plano.',
   'cadastro-placas': 'Cadastro dos veículos: categoria, unidade, meta, ponto crítico e tanque.',
   'cadastro-motoristas': 'Cadastro dos motoristas: unidade, usuário da área do motorista, senhas dos cartões e últimos acessos.',
   'acessos': 'Criar, editar e excluir logins e escolher o que cada pessoa pode usar no portal.',
