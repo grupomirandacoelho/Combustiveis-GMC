@@ -6,6 +6,7 @@
 //  - Placas: plano, unidade, marca/modelo, KM de início (placa sem revisão registrada), dentro ou fora do controle; "Revisões" abre
 //    todas as revisões da placa (situação e KM previsto de cada uma, que pode ser diferente do plano).
 // Edição: permissão manutencao-planos-editar. Dados em /api/manutencao (D1, migração 0041).
+// 01/12/2026 (usuário): as duas listas sem rolagem lateral e com rolagem própria, como o Acompanhamento (gestao.css .mn-rolagem/.mn-tabela).
 import { carregarDados, fmt, esc } from '../lib/dados.js';
 import { tabelaOrdenavel } from '../lib/tabela.js';
 import { confirmar } from '../lib/confirmar.js';
@@ -35,7 +36,7 @@ export async function montar(ctx) {
       <div class="painel-cab"><h2>Planos por modelo</h2><span class="conta" id="mpl-conta"></span>
         ${editar ? '<button type="button" class="btn btn-principal" id="mpl-novo"><svg aria-hidden="true"><use href="#i-mais"/></svg><span class="txt">Novo plano</span></button>' : ''}</div>
       <p class="nota">Cada plano é a sequência de revisões que se repete (o ciclo é a maior delas). A revisão vira "Próxima" no acompanhamento quando falta menos que o aviso.</p>
-      <div class="tabela-rolagem"><table class="dados" id="mpl-planos"></table></div>
+      <div class="tabela-rolagem mn-rolagem"><table class="dados mn-tabela" id="mpl-planos"></table></div>
     </section>
     <section class="painel painel-tabela">
       <div class="painel-cab"><h2>Placas no controle</h2><span class="conta" id="mpv-conta"></span>
@@ -44,7 +45,7 @@ export async function montar(ctx) {
         <label class="campo-form"><span>Plano</span><select id="mpv-plano"><option value="">Todos os planos</option></select></label>
         <label class="campo-form"><span>Buscar</span><input id="mpv-busca" type="search" autocomplete="off" placeholder="Placa, unidade ou modelo"></label>
       </div>
-      <div class="tabela-rolagem"><table class="dados" id="mpv-placas"></table></div>
+      <div class="tabela-rolagem mn-rolagem"><table class="dados mn-tabela" id="mpv-placas"></table></div>
     </section>
     <datalist id="mpv-placas-lista"></datalist><datalist id="mpv-unidades"></datalist>`;
   const el = (id) => pagina.querySelector('#' + id);

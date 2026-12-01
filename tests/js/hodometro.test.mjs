@@ -105,5 +105,11 @@ test('menu Operacional, permissões e ligações: Consulta de KM e preventivas u
   assert.match(css, /\.mn-rolagem\{max-height:min\(70vh,760px\);overflow-y:auto;overflow-x:hidden;/);
   assert.match(css, /table\.mn-tabela\{table-layout:fixed;width:100%;/);
   assert.match(css, /table\.mn-tabela thead th\{position:sticky;top:0;/);
+  // as duas listas dos Planos de preventiva também (01/12/2026)
+  const planos = ler('public/gestao/paginas/manutencao-planos.js');
+  assert.match(planos, /<div class="tabela-rolagem mn-rolagem"><table class="dados mn-tabela" id="mpl-planos">/);
+  assert.match(planos, /<div class="tabela-rolagem mn-rolagem"><table class="dados mn-tabela" id="mpv-placas">/);
+  assert.match(css, /#mpl-planos th:nth-child\(1\)\{width:170px;\}/);
+  assert.match(css, /#mpv-placas th:nth-child\(8\)\{width:150px;\}/);
   assert.match(ler('scripts/manutencao_modelos.py'), /'Nome do Bem'/);
 });

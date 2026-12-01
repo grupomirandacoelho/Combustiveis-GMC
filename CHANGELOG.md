@@ -6,6 +6,11 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 01/12/2026
 
+- **Planos de preventiva sem rolagem lateral** (usuário: "Em "Planos de preventiva" ajusta a rolagem lateral de planos por modelos e
+  em ambas as listas coloca a rolagem igual fez no acompanhamento de preventivas"): as listas "Planos por modelo" e "Placas no controle"
+  cabem na largura da tela (textos longos quebram linha; em telas menores somem as colunas menos usadas) e rolam dentro do próprio
+  quadro, com o cabeçalho preso.
+
 - **"Enviada à oficina" agora é "Adicionado à programação"** (usuário: "Altere o status "Enviada a oficina" para "Adicionado a
   programação""): o nome da situação mudou no selo, na janela de registrar a revisão e no indicador do Acompanhamento de preventivas
   ("Adicionados à programação"). As revisões já marcadas continuam na mesma situação.
