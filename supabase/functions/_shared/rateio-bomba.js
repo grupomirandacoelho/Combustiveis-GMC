@@ -41,6 +41,10 @@ export function travas(travados) {
   for (const t of travados || []) s.add(normPlaca(t.placa) + '|' + segundo(t.data) + '|' + (t.tanque || '*'));
   return (placa, serial, tanque) => s.has(normPlaca(placa) + '|' + segundo(serial) + '|*') || s.has(normPlaca(placa) + '|' + segundo(serial) + '|' + tanque);
 }
+// 2b) rateio do tanque refeito (02/12/2026; nota retroativa: refeito_em em bomba_rateio_inicio): as travas que só o próprio rateio
+//     criou antes de refeito_em (auto) deixam de valer e o preço é calculado de novo; correção feita à mão continua travada
+export const travasValendo = (travados, refeitoEm) =>
+  (travados || []).filter((t) => !(refeitoEm && Number(t.auto) === 1 && String(t.em || '') < String(refeitoEm)));
 // 3) o mesmo abastecimento da API e da Base_copia: mesma placa, até 10 min e 0,5 L de diferença (o minuto exato contava em
 //    dobro quando a hora da API e a da Base caíam em minutos diferentes, e o rateio empurrava os seguintes para outra nota)
 export const mesmoAbastecimento = (a, b) => normPlaca(a.placa) === normPlaca(b.placa) && Math.abs(a.t - b.t) <= 10 * 60000 &&
@@ -110,7 +114,7 @@ export async function preparar(io, { eventos, aliasExtras }) {
 
   const ccs = new Map((estado.ccs || []).map((c) => [c.chave, c.cc]));
   const pendentes = new Set(estado.linhasPendentes || []);
-  const travado = travas(estado.travados);
+  const travadoGeral = travas(estado.travados);
   const ajustes = new Map();     // id -> {preco, cc}: aplicados às linhas do D-1 e do tempo real
   const correcoes = [];          // fila da Base_copia
   const tanques = [];
@@ -126,6 +130,7 @@ export async function preparar(io, { eventos, aliasExtras }) {
       ...(tr.linha && tr.t >= limiteLinha && inteiras[tr.linha] ? { completa: inteiras[tr.linha] } : {}) })) });
     for (const tr of visiveis) if (ccs.has(tr.id)) ajustes.set(tr.id, { cc: ccs.get(tr.id) });
     if (!ini) continue;
+    const travado = ini.refeito_em ? travas(travasValendo(estado.travados, ini.refeito_em)) : travadoGeral;
     const notas = estado.notas.filter((n) => String(n.base_id) === baseId && n.tanque === tq);
     const r = ratear(visiveis, notas, { t: desde, placa: ini.placa || null, jaRateado: ini.ja_rateado || 0 });
     for (const x of r.transacoes) {

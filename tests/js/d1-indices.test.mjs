@@ -60,7 +60,7 @@ test('a limpeza continua apagando só os dados pessoais com mais de 7 dias', () 
 // A consulta é lida do próprio arquivo, para o teste acompanhar qualquer mudança nela.
 test('rateio da bomba: travados pelo índice parcial (só as linhas travadas) e com o mesmo resultado', () => {
   const fonte = fs.readFileSync(new URL('../../functions/api/sync/bomba-rateio/estado.js', import.meta.url), 'utf8');
-  const sql = fonte.match(/`(SELECT DISTINCT placa, data, tanque FROM alteracoes_base_copia[\s\S]*?)`/)[1];
+  const sql = fonte.match(/`(SELECT placa, data, tanque, MIN\(usuario_nome = 'Rateio das NFs \(nota fechada\)'\) AS auto[\s\S]*?)`/)[1];
   const db = banco();
   const plano = db.prepare('EXPLAIN QUERY PLAN ' + sql).all().map((r) => r.detail).join(' | ');
   assert.match(plano, /USING (COVERING )?INDEX idx_alteracoes_rateio_travados/, plano);
@@ -73,4 +73,8 @@ test('rateio da bomba: travados pelo índice parcial (só as linhas travadas) e 
   ins.run('Fulano', 'DDD', '{"AD":"X"}', 'aplicada');                         // só centro de custo: não trava
   ins.run('Fulano', 'EEE', '{"P":5}', 'erro');                                // com erro: não trava
   assert.deepEqual(db.prepare(sql).all().map((r) => r.placa).sort(), ['AAA', 'BBB']);
+  // auto: 1 só quando o próprio rateio travou; correção à mão na mesma linha deixa 0 (rateio refeito, 02/12/2026)
+  ins.run('Rateio das NFs (nota fechada)', 'AAA', '{"P":5.2}', 'aplicada');
+  const r = Object.fromEntries(db.prepare(sql).all().map((x) => [x.placa, x.auto]));
+  assert.deepEqual(r, { AAA: 0, BBB: 1 });
 });

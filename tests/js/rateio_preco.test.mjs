@@ -43,3 +43,19 @@ test('mesmo abastecimento da API e da Base com hora e litros um pouco diferentes
   assert.equal(mesmoAbastecimento({ placa: 'AAA1A11', t: base.t, litros: 50 }, base), false);
   assert.equal(mesmoAbastecimento({ placa: 'BBB2B22', t: base.t, litros: 300.12 }, base), false);
 });
+
+// Nota retroativa (02/12/2026; usuário: "inclua essa nota retroativa e refaça o rateio de acordo com as datas e abastecimentos"):
+// com o rateio do tanque refeito, as travas que só o próprio rateio criou antes de refeito_em deixam de valer; a correção à mão fica.
+test('rateio refeito: travas automáticas antigas soltas, correção à mão continua travada', async () => {
+  const { travasValendo } = await import('../../lib/nuvem/rateio-bomba.js');
+  const tv = [
+    { placa: 'AAA1A11', data: 46000.5, tanque: 'diesel', auto: 1, em: '2026-11-20T10:00:00Z' },   // rateio, antes: solta
+    { placa: 'BBB2B22', data: 46001.5, tanque: 'diesel', auto: 0, em: '2026-11-20T10:00:00Z' },   // à mão: fica
+    { placa: 'CCC3C33', data: 46002.5, tanque: 'diesel', auto: 1, em: '2026-12-03T10:00:00Z' },   // rateio, depois de refeito: fica
+  ];
+  assert.deepEqual(travasValendo(tv, '2026-12-02T18:00:00Z').map((t) => t.placa), ['BBB2B22', 'CCC3C33']);
+  assert.equal(travasValendo(tv, null).length, 3, 'sem refeito_em nada muda');
+  const t = travas(travasValendo(tv, '2026-12-02T18:00:00Z'));
+  assert.equal(t('AAA1A11', 46000.5, 'diesel'), false);
+  assert.equal(t('BBB2B22', 46001.5, 'diesel'), true);
+});

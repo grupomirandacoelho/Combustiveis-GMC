@@ -6,7 +6,14 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 02/12/2026
 
-- **D-1 de 01/12 editado e publicado** (usuário: "puxa os abastecimentos de ontem para o editar abastecimentos para eu analisar e depois
+- **Rateio de Jequié refeito com a nota retroativa de 14/10** (usuário: "uma nota ficou pra trás, de antes de incluirmos o rateio
+  automático [...] inclua essa nota retroativa e refaça o rateio de acordo com as datas e abastecimentos"): a NF 175058 (Ipiranga,
+  14/10, 10.000 L a R$ 6,7906) estava na lista de notas da planilha sem rateio. Entraram no portal ela e a 175332 (20/10, que só estava
+  na planilha), e o rateio do diesel passou a começar em 19/10 16:12 (OUV2H51, 259,92 L já na NF 154327). Todas as notas seguintes
+  andaram 10.000 L: 219 abastecimentos de diesel com preço novo (de 20/10 a 28/11; +R$ 2.470,53), a 176531 ficou em uso e a 176669
+  aguardando. As validações e conferências das 8 notas de Jequié foram reabertas (decisão do usuário: "Reabrir todas"). Correção de
+  preço feita à mão continua valendo (TMZ2F22 de 27/10). Também saíram 27 preços de arla que esperavam o rateio. Dashboards publicados
+  de novo até 01/12.- **D-1 de 01/12 editado e publicado** (usuário: "puxa os abastecimentos de ontem para o editar abastecimentos para eu analisar e depois
   publicarmos" e "Terminei de editar, pode publicar"): lotes 131 (6 Ticket atrasados de 30/11) e 132 (01/12: 20 Ticket e 27 TruckPag)
   entraram aguardando publicação; depois da edição, os lotes 130–132 foram gravados no banco e os dashboards publicados até 01/12
   (63.875 abastecimentos). A área do motorista foi refeita com os dados publicados.- **Abastecimentos recentes de volta na área do motorista** (usuário: "Os abastecimentos recentes não estão aparecendo para os
