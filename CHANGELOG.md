@@ -6,7 +6,10 @@ no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
 ## 02/12/2026
 
-- **Abastecimentos recentes de volta na área do motorista** (usuário: "Os abastecimentos recentes não estão aparecendo para os
+- **D-1 de 01/12 editado e publicado** (usuário: "puxa os abastecimentos de ontem para o editar abastecimentos para eu analisar e depois
+  publicarmos" e "Terminei de editar, pode publicar"): lotes 131 (6 Ticket atrasados de 30/11) e 132 (01/12: 20 Ticket e 27 TruckPag)
+  entraram aguardando publicação; depois da edição, os lotes 130–132 foram gravados no banco e os dashboards publicados até 01/12
+  (63.875 abastecimentos). A área do motorista foi refeita com os dados publicados.- **Abastecimentos recentes de volta na área do motorista** (usuário: "Os abastecimentos recentes não estão aparecendo para os
   motoristas"): a área do motorista lia os abastecimentos do banco (bloqueado) ou da cópia que o vigia gerava (parada em 27/11, com dados
   até 26/11). Novo `scripts/motoristas_do_painel.mjs` refaz essa cópia a partir dos dashboards publicados (agora até 30/11) e a
   transação em tempo real das APIs dos cartões (01 e 02/12, e 7 lançamentos atrasados de 30/11) foi publicada de novo.
