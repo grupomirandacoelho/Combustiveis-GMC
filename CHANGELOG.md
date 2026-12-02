@@ -4,6 +4,12 @@ Toda alteração pedida e feita no portal Gestão de Combustível, da mais nova 
 Cada alteração nova entra no topo, com a data, o que foi pedido e o que mudou. O detalhe técnico de cada item continua
 no `briefing.md` (Histórico) e no `LEIA-ME.md`.
 
+## 02/12/2026
+
+- **Abastecimentos recentes de volta na área do motorista** (usuário: "Os abastecimentos recentes não estão aparecendo para os
+  motoristas"): a área do motorista lia os abastecimentos do banco (bloqueado) ou da cópia que o vigia gerava (parada em 27/11, com dados
+  até 26/11). Novo `scripts/motoristas_do_painel.mjs` refaz essa cópia a partir dos dashboards publicados (agora até 30/11) e a
+  transação em tempo real das APIs dos cartões (01 e 02/12, e 7 lançamentos atrasados de 30/11) foi publicada de novo.
 ## 01/12/2026
 
 - **Planos de preventiva separados pelas unidades do cadastro** (usuário: "Faça o mesmo nos Planos de preventiva"): a lista "Placas no
